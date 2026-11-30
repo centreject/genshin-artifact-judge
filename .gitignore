@@ -1,0 +1,30 @@
+# 원본 전체 화면 (UID 포함) — 절대 커밋하지 않음
+raw/
+
+# 사용자 데이터 / 시트에서 받은 프리셋
+user/
+presets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 빌드
+build/
+dist/
+*.spec
+
+# OS / 에디터
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# Claude Code 로컬 설정
+.claude/settings.local.json
