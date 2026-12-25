@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "genshin-artifact-judge"
+version = "0.0.0"
+description = "원신 성유물 상세 화면을 읽기만 해서 보존 / 강화 / 폐기를 판정하는 개인용 도구"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "numpy>=2",
+    "opencv-python>=5.1",
+    "windows-capture>=2.0,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tools"]
