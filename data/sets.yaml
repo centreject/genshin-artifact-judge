@@ -1,0 +1,198 @@
+# 정식 세트 이름과 부위별 성유물 이름 (한국어 클라이언트 표기)
+# 출처: https://github.com/frzyc/genshin-optimizer (libs/gi/dm-localization, ko)
+# 2세트 효과 태그, 추가 버전 같은 나머지 항목(docs/JUDGING.md 3장)은 P2에서 채운다.
+- id: a_day_carved_from_rising_winds
+  name: 바람이 시작되는 날
+  pieces: {flower: 바람꽃의 기록, plume: 서광의 서약, sands: 봄의 순간, goblet: 연회의 비밀, circlet: 애도의 연가}
+- id: adventurer
+  name: 모험가
+  pieces: {flower: 모험가의 꽃, plume: 모험가의 꽁지 깃털, sands: 모험가의 회중시계, goblet: 모험가의 황금잔, circlet: 모험가의 머리띠}
+- id: archaic_petra
+  name: 유구한 반암
+  pieces: {flower: 바위 틈에서 자라난 꽃, plume: 험한 산봉우리의 날개, sands: 성라규벽의 시계, goblet: 위암 반석의 술잔, circlet: 부동현석의 상}
+- id: aubade_of_morningstar_and_moon
+  name: 샛별과 달의 여명
+  pieces: {flower: 달에 바치는 꿈, plume: 달에 바치는 일광, sands: 달에 바치는 최후, goblet: 달에 바치는 술, circlet: 달에 바치는 은관}
+- id: berserker
+  name: 전투광
+  pieces: {flower: 전투광의 장미, plume: 전투광의 깃털, sands: 전투광의 시계, goblet: 전투광의 해골잔, circlet: 전투광의 귀면}
+- id: blizzard_strayer
+  name: 얼음바람 속에서 길잃은 용사
+  pieces: {flower: 눈보라를 견딘 그리움, plume: 얼음을 깨며 나아가는 집념, sands: 눈 덮인 고향의 최후, goblet: 서리를 감싼 기골, circlet: 빙설을 밟는 소리}
+- id: bloodstained_chivalry
+  name: 피에 물든 기사도
+  pieces: {flower: 피에 물든 강철 심장, plume: 피에 물든 검은 깃털, sands: 피에 물든 기사의 시계, goblet: 피에 물든 기사의 술잔, circlet: 피에 물든 철가면}
+- id: brave_heart
+  name: 용사의 마음
+  pieces: {flower: 용사의 훈장, plume: 용사의 기대, sands: 용사의 강인함, goblet: 용사의 환송, circlet: 용사의 모자}
+- id: celestial_gift
+  name: 하늘의 은총
+  pieces: {flower: 하늘이 내린 향기, plume: 하늘이 내린 죽음, sands: 하늘이 내린 칙령, goblet: 하늘이 내린 술잔, circlet: 하늘이 내린 왕관}
+- id: crimson_witch_of_flames
+  name: 불타오르는 화염의 마녀
+  pieces: {flower: 마녀의 염화 꽃, plume: 마녀의 불타는 깃털, sands: 마녀의 파멸의 시간, goblet: 마녀 마음속의 불꽃, circlet: 불타오르는 마녀 모자}
+- id: deepwood_memories
+  name: 숲의 기억
+  pieces: {flower: 미궁의 유객, plume: 푸른 덩굴의 현자, sands: 현명의 주기, goblet: 방황하는 자의 등잔, circlet: 월계수 왕관}
+- id: defenders_will
+  name: 수호자의 마음
+  pieces: {flower: 수호의 꽃, plume: 수호의 인장, sands: 수호의 탁상시계, goblet: 수호의 잔, circlet: 수호의 띠}
+- id: desert_pavilion_chronicle
+  name: 모래 위 누각의 역사
+  pieces: {flower: 왕의 도시의 탄생, plume: 황금빛 국가의 결말, sands: 길을 잃어버린 시계, goblet: 기나긴 꿈의 수호, circlet: 사막 왕족의 유산}
+- id: disenchantment_in_deep_shadow
+  name: 그림자 속 산산조각 난 꿈
+  pieces: {flower: 멈춘 명예의 꽃, plume: 멈춘 상상의 펜, sands: 멈춘 깨어난 순간, goblet: 멈춘 축제의 잔, circlet: 멈춘 기대의 귀걸이}
+- id: echoes_of_an_offering
+  name: 제사의 여운
+  pieces: {flower: 혼향의 꽃, plume: 옥의 잎, sands: 축사의 증명, goblet: 샘물의 찻잔, circlet: 추억의 보옥}
+- id: emblem_of_severed_fate
+  name: 절연의 기치
+  pieces: {flower: 위엄의 날밑, plume: 떨어진 깃털, sands: 뇌운의 함, goblet: 진홍의 주전자, circlet: 화려한 투구}
+- id: empyrean_sojourn
+  name: 옥빛 하늘 노래
+  pieces: {flower: 속세의 들꽃, plume: 계곡의 깃털, sands: 심야의 시계, goblet: 봄날의 술잔, circlet: 구름의 옥관}
+- id: epochal_advent
+  name: 창세의 유물
+  pieces: {flower: 은총의 꽃, plume: 충성의 깃털, sands: 신념의 시계, goblet: 지조의 잔, circlet: 공정의 왕관}
+- id: finale_of_the_deep_galleries
+  name: 깊은 회랑의 피날레
+  pieces: {flower: 깊은 회랑의 메아리치는 노래, plume: 깊은 회랑의 요원한 약속, sands: 깊은 회랑의 소멸된 순간, goblet: 깊은 회랑의 연회, circlet: 깊은 회랑의 추락한 왕관}
+- id: flower_of_paradise_lost
+  name: 잃어버린 낙원의 꽃
+  pieces: {flower: 월녀의 색채, plume: 시들어버린 연회, sands: 엉겨 붙은 찰나, goblet: 비밀을 지키는 요술병, circlet: 자수정 화관}
+- id: fragment_of_harmonic_whimsy
+  name: 조화로운 공상의 단편
+  pieces: {flower: 조화로운 전주곡, plume: 고대 바다의 야상곡, sands: 구르는 운명의 해학곡, goblet: 영혼 이슬의 광시곡, circlet: 영락한 공상의 왈츠}
+- id: gambler
+  name: 노름꾼
+  pieces: {flower: 노름꾼의 브로치, plume: 노름꾼의 깃털장식, sands: 노름꾼의 회중시계, goblet: 노름꾼의 주사위, circlet: 노름꾼의 귀걸이}
+- id: gilded_dreams
+  name: 도금된 꿈
+  pieces: {flower: 꿈속에 피어난 철의 꽃, plume: 심판의 날개, sands: 가라앉은 세월, goblet: 달콤한 마지막 연회, circlet: 모래왕의 그림자}
+- id: gladiators_finale
+  name: 검투사의 피날레
+  pieces: {flower: 검투사의 미련, plume: 검투사의 귀결, sands: 검투사의 희망, goblet: 검투사의 취기, circlet: 검투사의 개선}
+- id: golden_troupe
+  name: 황금 극단
+  pieces: {flower: 황금 음악의 변주, plume: 황금 새의 깃털, sands: 황금 시대의 서곡, goblet: 황금 밤의 소란, circlet: 황금 극단의 보상}
+- id: heart_of_depth
+  name: 몰락한 마음
+  pieces: {flower: 도금 브로치, plume: 추억의 바람, sands: 단단한 구리 나침반, goblet: 해연의 잔, circlet: 술로 얼룩진 수병모}
+- id: heart_of_the_furnace
+  name: 용광로가 빚은 심장
+  pieces: {flower: 주조자의 추정, plume: 주조자의 관측, sands: 주조자의 계산, goblet: 주조자의 아량, circlet: 주조자의 유지}
+- id: husk_of_opulent_dreams
+  name: 풍요로운 꿈의 껍데기
+  pieces: {flower: 영광의 꽃의 시간, plume: 화관(華館)의 깃털, sands: 중생의 노래, goblet: 꿈에서 깬 조롱박, circlet: 형해의 삿갓}
+- id: instructor
+  name: 교관
+  pieces: {flower: 교관의 브로치, plume: 교관의 깃털장식, sands: 교관의 회중시계, goblet: 교관의 찻잔, circlet: 교관의 모자}
+- id: lavawalker
+  name: 불 위를 걷는 현인
+  pieces: {flower: 불 위를 걷는 자의 결단, plume: 불 위를 걷는 자의 해탈, sands: 불 위를 걷는 자의 시련, goblet: 불 위를 걷는 자의 깨달음, circlet: 불 위를 걷는 자의 지혜}
+- id: long_nights_oath
+  name: 긴 밤의 맹세
+  pieces: {flower: 등지기의 맹세, plume: 밤꾀꼬리의 꽁지깃, sands: 죽지 않는 자의 종소리, goblet: 울리지 않는 나팔, circlet: 피로 물든 투구}
+- id: lucky_dog
+  name: 행운아
+  pieces: {flower: 행운아의 네 잎 클로버, plume: 행운아의 독수리깃, sands: 행운아의 모래시계, goblet: 행운아의 잔, circlet: 행운아의 은관}
+- id: maiden_beloved
+  name: 사랑받는 소녀
+  pieces: {flower: 먼 곳에 있는 소녀의 마음, plume: 소녀의 흔들리는 그리움, sands: 소녀의 짧은 행복, goblet: 소녀의 짧은 여가, circlet: 소녀의 꺾여가는 미모}
+- id: marechaussee_hunter
+  name: 그림자 사냥꾼
+  pieces: {flower: 사냥꾼의 브로치, plume: 걸작의 서곡, sands: 심판의 시간, goblet: 잊힌 술병, circlet: 노병의 얼굴}
+- id: martial_artist
+  name: 무인
+  pieces: {flower: 무인의 붉은 꽃, plume: 무인의 깃털장식, sands: 무인의 물시계, goblet: 무인의 술잔, circlet: 무인의 두건}
+- id: night_of_the_skys_unveiling
+  name: 하늘 경계가 드러난 밤
+  pieces: {flower: 진실 갈망의 꽃, plume: 깊은 죄의 깃털, sands: 계시의 종, goblet: 넘치는 술잔, circlet: 영겁의 왕관}
+- id: nighttime_whispers_in_the_echoing_woods
+  name: 메아리숲의 야화
+  pieces: {flower: 이타적인 꽃 장식, plume: 성실한 잉크펜, sands: 충실한 모래시계, goblet: 아낌없는 잉크병, circlet: 자애로운 숙녀모}
+- id: noblesse_oblige
+  name: 옛 왕실의 의식
+  pieces: {flower: 왕실의 꽃, plume: 왕실의 깃털, sands: 왕실의 시계, goblet: 왕실의 은항아리, circlet: 왕실의 가면}
+- id: nymphs_dream
+  name: 님프의 꿈
+  pieces: {flower: 여정 중의 꽃, plume: 나쁜 마법사의 깃털 지팡이, sands: 님프의 시시각각, goblet: 용자들의 티타임, circlet: 악룡의 단안경}
+- id: obsidian_codex
+  name: 흑요석 비전
+  pieces: {flower: 이종의 기대, plume: 영혼의 뿌리, sands: 밤 영역의 신화, goblet: 분쟁 전의 연회, circlet: 성자의 왕관}
+- id: ocean_hued_clam
+  name: 바다에 물든 거대 조개
+  pieces: {flower: 바다에 물든 꽃, plume: 연궁의 깃털, sands: 이별의 조개, goblet: 진주의 요람, circlet: 와타츠미의 왕관}
+- id: pale_flame
+  name: 창백의 화염
+  pieces: {flower: 무구의 꽃, plume: 명의의 깃털, sands: 정지된 시간, goblet: 초월의 잔, circlet: 조소의 가면}
+- id: prayers_for_destiny
+  name: 물을 모시는 자
+  pieces: {circlet: 제수의 관}
+- id: prayers_for_illumination
+  name: 불을 모시는 자
+  pieces: {circlet: 제화의 관}
+- id: prayers_for_wisdom
+  name: 뇌명을 모시는 자
+  pieces: {circlet: 제뢰의 관}
+- id: prayers_to_springtime
+  name: 얼음을 모시는 자
+  pieces: {circlet: 제빙의 관}
+- id: resolution_of_sojourner
+  name: 행자의 마음
+  pieces: {flower: 옛 벗의 마음, plume: 귀향의 깃털, sands: 빛을 좇는 돌, goblet: 이국의 술잔, circlet: 이별의 모자}
+- id: retracing_bolide
+  name: 날아오르는 유성
+  pieces: {flower: 여름 축제의 꽃, plume: 여름 축제의 끝, sands: 여름 축제의 시계, goblet: 여름 축제의 물풍선, circlet: 여름 축제의 가면}
+- id: scarlet_proof
+  name: 핏빛 증표
+  pieces: {flower: 그대의 공헌에 감사하며, plume: 그대의 공훈을 새기고, sands: 그대의 세월을 헤아리며, goblet: 그대의 피눈물을 마시고, circlet: 그대의 믿음을 기리리라}
+- id: scholar
+  name: 학사
+  pieces: {flower: 학사의 책갈피, plume: 학사의 깃펜, sands: 학사의 탁상시계, goblet: 학사의 먹잔, circlet: 학사의 렌즈}
+- id: scroll_of_the_hero_of_cinder_city
+  name: 잿더미성 용사의 두루마리
+  pieces: {flower: 훈련사의 부적, plume: 산 순찰자의 표지, sands: 비술사의 금 원반, goblet: 떠돌이 학자의 용 술잔, circlet: 마전사의 깃털 가면}
+- id: shimenawas_reminiscence
+  name: 추억의 시메나와
+  pieces: {flower: 속박의 꽃, plume: 회상의 화살, sands: 아침 이슬의 시간, goblet: 기도하는 마음, circlet: 무상의 가면}
+- id: silken_moons_serenade
+  name: 달을 엮는 밤노래
+  pieces: {flower: 유랑자의 눈물 결정, plume: 축복받은 자의 깃털, sands: 서리 사제의 광기, goblet: 순수한 자의 영광, circlet: 사자의 성관}
+- id: song_of_days_past
+  name: 지난날의 노래
+  pieces: {flower: 지난날 사라진 맹세, plume: 지난날 떠오른 생각, sands: 지난날 에돌던 소리, goblet: 지난날 약속했던 꿈, circlet: 지난날 읊던 시}
+- id: tenacity_of_the_millelith
+  name: 견고한 천암
+  pieces: {flower: 공로의 꽃, plume: 소무의 깃털, sands: 금동의 해시계, goblet: 맹세의 금잔, circlet: 장수의 투구}
+- id: the_exile
+  name: 유배자
+  pieces: {flower: 유배자의 꽃, plume: 유배자의 깃털, sands: 유배자의 회중시계, goblet: 유배자의 잔, circlet: 유배자의 머리장식}
+- id: thundering_fury
+  name: 번개 같은 분노
+  pieces: {flower: 뇌조의 연민, plume: 번개 재앙의 생존자, sands: 뇌정의 시계, goblet: 낙뢰의 흉조, circlet: 번개를 부르는 모자}
+- id: thundersoother
+  name: 뇌명을 평정한 존자
+  pieces: {flower: 뇌전 정복자의 마음, plume: 뇌전 정복자의 깃털, sands: 뇌전 정복자의 시계, goblet: 뇌전 정복자의 술잔, circlet: 뇌전 정복자의 관}
+- id: tiny_miracle
+  name: 기적
+  pieces: {flower: 기적의 꽃, plume: 기적의 깃털, sands: 기적의 모래, goblet: 기적의 잔, circlet: 기적의 귀걸이}
+- id: traveling_doctor
+  name: 떠돌이 의사
+  pieces: {flower: 떠돌이 의사의 은련, plume: 떠돌이 의사의 올빼미깃, sands: 떠돌이 의사의 회중시계, goblet: 떠돌이 의사의 약주전자, circlet: 떠돌이 의사의 두건}
+- id: unfinished_reverie
+  name: 미완의 몽상
+  pieces: {flower: 어둠 속의 밝은 꽃, plume: 빛바랜 푸른 꽁지, sands: 대업의 시간, goblet: 공모의 술잔, circlet: 주인 잃은 왕관}
+- id: vermillion_hereafter
+  name: 진사 왕생록
+  pieces: {flower: 생령의 꽃, plume: 숨겨진 빛의 깃털, sands: 태양의 유물, goblet: 계약의 순간, circlet: 번개의 자태}
+- id: viridescent_venerer
+  name: 청록색 그림자
+  pieces: {flower: 야생화 기억 속의 푸른 들판, plume: 사냥꾼의 푸른 화살깃, sands: 청록색 사냥꾼의 확신, goblet: 청록색 사냥꾼의 그릇, circlet: 청록색 사냥꾼의 모자}
+- id: vourukashas_glow
+  name: 감로빛 꽃바다
+  pieces: {flower: 크바레나 기원의 꽃술, plume: 영롱한 옥빛 깃털, sands: 먼 옛날 꽃이 질 무렵, goblet: 끝없는 향락의 연회, circlet: 크바레나의 눈부신 심장}
+- id: wanderers_troupe
+  name: 대지를 유랑하는 악단
+  pieces: {flower: 악단의 서광, plume: 연주자의 화살깃, sands: 피날레의 시계, goblet: 음유시인의 주전자, circlet: 지휘의 탑 햇}

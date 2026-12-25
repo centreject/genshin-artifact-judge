@@ -12,7 +12,16 @@ license = "MIT"
 dependencies = [
     "numpy>=2",
     "opencv-python>=5.1",
+    "PyYAML>=6",
     "windows-capture>=2.0,<3",
+    # Windows 내장 OCR
+    "winrt-runtime>=4,<5",
+    "winrt-Windows.Foundation",
+    "winrt-Windows.Foundation.Collections",
+    "winrt-Windows.Globalization",
+    "winrt-Windows.Graphics.Imaging",
+    "winrt-Windows.Media.Ocr",
+    "winrt-Windows.Storage.Streams",
 ]
 
 [project.optional-dependencies]
