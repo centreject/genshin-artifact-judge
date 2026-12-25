@@ -79,8 +79,9 @@ def test_command_line_prints_one_json_line_per_image(tmp_path, capsys):
     empty = tmp_path / "빈 화면.png"
     save_png(empty, np.zeros((90, 160, 3), np.uint8))
 
-    main([str(SCREENS / "panels" / label["file"]), str(empty)])
+    main(["--json", str(SCREENS / "panels" / label["file"]), str(empty)])
 
     first, second = (json.loads(line) for line in capsys.readouterr().out.splitlines())
-    assert first == {"file": label["file"], "artifact": dataclasses.asdict(to_artifact(label)), "problems": []}
+    assert first["file"] == label["file"]
+    assert (first["artifact"], first["problems"]) == (dataclasses.asdict(to_artifact(label)), [])
     assert second["file"] == "빈 화면.png" and second["artifact"] is None and second["problems"]
