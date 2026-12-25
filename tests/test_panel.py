@@ -11,7 +11,7 @@ FULL = sorted((SCREENS / "full_masked").glob("*.png"))
 
 
 def icons(label):
-    return label["rarity"], label["locked"], label["starred"]
+    return label["rarity"], label["locked"], label["starred"], label["equipped"]
 
 
 @pytest.mark.parametrize("width", [1280, 1920, 2560, 3840])
@@ -63,4 +63,12 @@ def test_covered_icons_are_not_guessed():
     panel = find_panel(load_image(FULL[0])).copy()
     panel[:] = 180
 
-    assert read_icons(panel) == (None, None, None)
+    assert read_icons(panel) == (None, None, None, False)
+
+
+def test_screen_cut_below_the_text_is_not_equipped():
+    """장착 표시는 글 바탕 바로 아래에 붙는다. 그 아래가 잘린 이미지도 나머지는 읽는다."""
+    label = next(label for label in LABELS if label["equipped"])
+    panel = load_image(SCREENS / "panels" / label["file"])[:1059]
+
+    assert read_icons(find_panel(panel)) == (*icons(label)[:3], False)

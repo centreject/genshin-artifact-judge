@@ -1,9 +1,9 @@
 # 원본 전체 화면 (UID 포함) — 절대 커밋하지 않음
-raw/
+/raw/
 
 # 사용자 데이터 / 시트에서 받은 프리셋
-user/
-presets/
+/user/
+/presets/
 
 # Python
 __pycache__/
