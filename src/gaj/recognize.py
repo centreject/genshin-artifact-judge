@@ -50,7 +50,7 @@ def recognize(img: np.ndarray, read: OcrEngine = read_lines) -> Reading:
     if rows is None:
         return Reading(None, ["성유물 상세 패널을 찾지 못함"])
 
-    icons = dict(zip(("등급", "잠금", "별표"), read_icons(panel)))
+    icons = dict(zip(("등급", "잠금", "별표", "장착"), read_icons(panel)))
     page = compose(rows)
     passes = zip(*(_parse(_read_rows(page, scale, read)) for scale in SCALES))
     labels = ["성유물 이름", "주옵션", "레벨", *(f"부옵션 {i + 1}" for i in range(len(rows) - 5))]
@@ -66,5 +66,5 @@ def recognize(img: np.ndarray, read: OcrEngine = read_lines) -> Reading:
     # 가장 진한 곳의 밝기는 활성 줄이 0, 대기 줄이 99 이상이었다.
     if any(sub.active != (row.min() < 50) for sub, row in zip(subs, rows[4:-1])):
         return Reading(None, ["활성화 대기 줄인지 분명하지 않음"])
-    artifact = Artifact(*piece, icons["등급"], level, main, subs, icons["잠금"], icons["별표"])
+    artifact = Artifact(*piece, icons["등급"], level, main, subs, icons["잠금"], icons["별표"], icons["장착"])
     return Reading(artifact, check(artifact))

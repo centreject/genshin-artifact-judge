@@ -60,6 +60,7 @@ class Artifact:
     subs: list[Sub]
     locked: bool
     starred: bool
+    equipped: bool = False  # 누군가 끼고 있다
 
 
 # ---- 글자 → 값

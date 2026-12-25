@@ -11,12 +11,14 @@ PAPER = np.array((216, 229, 236))  # 글 바탕색(BGR)
 WIDTH = 654  # 글 바탕의 너비
 TOP = 379  # 패널 맨 위에서 글 바탕까지의 높이 (성유물 이름, 부위, 주옵션, 별)
 HEIGHT = TOP + 360  # 글 바탕에서는 레벨, 부옵션 4줄, 세트 이름까지만 쓴다
+STRIP = 60  # 글 바탕 바로 아래. 누가 끼고 있으면 `OOO 장착 중`이라는 노란 띠가 붙는다
 
 HEADER_COLORS = {5: (50, 105, 188), 4: (224, 86, 162)}  # 등급별 이름 칸 색(BGR)
+STRIP_COLOR = (187, 231, 255)
 
 
 def find_panel(img: np.ndarray) -> np.ndarray | None:
-    """표준 크기로 맞춘 패널 윗부분. 패널이 없으면 None."""
+    """표준 크기로 맞춘 패널 윗부분과 그 밑에 이어 붙인 장착 표시 자리. 패널이 없으면 None."""
     mask = cv2.inRange(img, PAPER - 6, PAPER + 6)
     _, _, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=4)
     if len(stats) < 2:
@@ -28,7 +30,10 @@ def find_panel(img: np.ndarray) -> np.ndarray | None:
     if h < 0.9 * w or area < 0.5 * w * h or top < -2 or bottom > img.shape[0]:
         return None
     interpolation = cv2.INTER_AREA if scale > 1 else cv2.INTER_CUBIC
-    return cv2.resize(img[max(top, 0) : bottom, x : x + w], (WIDTH, HEIGHT), interpolation=interpolation)
+    panel = cv2.resize(img[max(top, 0) : bottom, x : x + w], (WIDTH, HEIGHT), interpolation=interpolation)
+    below = img[y + h : y + h + round(STRIP * scale), x : x + w]
+    strip = cv2.resize(below, (WIDTH, STRIP), interpolation=interpolation) if len(below) else np.zeros_like(panel[:STRIP])
+    return np.vstack([panel, strip])
 
 
 def _is_on(icon: np.ndarray) -> bool | None:
@@ -37,8 +42,8 @@ def _is_on(icon: np.ndarray) -> bool | None:
     return True if 120 < brightness < 155 else False if 205 < brightness < 225 else None
 
 
-def read_icons(panel: np.ndarray) -> tuple[int | None, bool | None, bool | None]:
-    """(등급, 잠금, 별표). 분명하지 않은 것은 None."""
+def read_icons(panel: np.ndarray) -> tuple[int | None, bool | None, bool | None, bool]:
+    """(등급, 잠금, 별표, 장착). 분명하지 않은 것은 None."""
     row = cv2.cvtColor(panel[318:360, 30:270], cv2.COLOR_BGR2HSV)
     _, _, stats, _ = cv2.connectedComponentsWithStats(cv2.inRange(row, (20, 170, 235), (30, 255, 255)), connectivity=4)
     stars = int((stats[1:, cv2.CC_STAT_AREA] > 200).sum())
@@ -47,4 +52,6 @@ def read_icons(panel: np.ndarray) -> tuple[int | None, bool | None, bool | None]
     # 4★·5★ 색이 아닐 때만 별 개수를 믿는다.
     by_color = next((r for r, color in HEADER_COLORS.items() if np.abs(header - color).max() < 30), None)
     rarity = stars if stars == by_color or (by_color is None and 1 <= stars <= 3) else None
-    return rarity, _is_on(panel[400:460, 487:549]), _is_on(panel[398:460, 561:627])
+    strip = np.median(panel[HEIGHT + 10 :, WIDTH - 60 : WIDTH - 20].reshape(-1, 3), axis=0)  # 글자가 없는 오른쪽 끝
+    equipped = bool(np.abs(strip - STRIP_COLOR).max() < 12)
+    return rarity, _is_on(panel[400:460, 487:549]), _is_on(panel[398:460, 561:627]), equipped
