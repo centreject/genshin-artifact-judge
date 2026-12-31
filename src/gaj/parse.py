@@ -22,7 +22,8 @@ SETS = yaml.safe_load((DATA / "sets.yaml").read_text(encoding="utf-8"))
 NAMES: dict[str, str] = STATS["names"]
 SLOTS: dict[str, dict] = STATS["slots"]
 KEYS = {(name, key.endswith("_")): key for key, name in NAMES.items()}  # (화면 이름, % 여부) → 키
-SUB_NAMES = {NAMES[key] for key in STATS["sub_rolls"][5]}
+SUB_KEYS = list(STATS["sub_rolls"][5])
+SUB_NAMES = {NAMES[key] for key in SUB_KEYS}
 
 
 class Piece(NamedTuple):
@@ -36,6 +37,11 @@ SET_NAMES = {s["name"] for s in SETS}
 SLOT_KEYS = {slot["name"]: key for key, slot in SLOTS.items()}
 
 
+def stat_name(key: str) -> str:
+    """고정 수치와 % 수치를 구분해서 적은 옵션 이름."""
+    return NAMES[key] + ("%" if key in ("hp_", "atk_", "def_") else "")
+
+
 @dataclass(frozen=True)
 class Stat:
     key: str
@@ -47,6 +53,9 @@ class Sub:
     key: str
     value: float
     active: bool  # False면 활성화 대기 줄
+
+    def __str__(self) -> str:
+        return f"{NAMES[self.key]}+{self.value}{'%' if self.key.endswith('_') else ''}{'' if self.active else ' (대기)'}"
 
 
 @dataclass(frozen=True)
