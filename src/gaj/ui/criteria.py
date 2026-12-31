@@ -3,7 +3,8 @@
 import dataclasses
 from collections.abc import Callable
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -17,12 +18,14 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
 from gaj.parse import SLOTS, SUB_KEYS, stat_name
 from gaj.settings import CHOICES, Rule, Settings
+from gaj.ui.icons import INK, PAPER, strip
 
 ITEMS = {  # 설정: (이름, 설명, CHOICES의 값마다 보여 줄 말)
     "strictness": (
@@ -67,6 +70,35 @@ def _note(text: str) -> QLabel:
     return label
 
 
+def _slot_label(slots: list[str], text: str) -> QWidget:
+    label, picture = QWidget(), QLabel()
+    picture.setPixmap(strip(slots, 18, label.palette().windowText().color().name()))
+    row = QHBoxLayout(label)
+    row.setContentsMargins(0, 0, 0, 0)
+    row.addWidget(picture)
+    row.addWidget(QLabel(text))
+    return label
+
+
+def _slot_button(slot: str) -> QToolButton:
+    """게임의 부위 탭처럼, 고르면 종이색 바탕에 진한 그림이 된다."""
+    button = QToolButton(text=SLOTS[slot]["name"].split()[-1], checkable=True)
+    button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+    button.setIconSize(QSize(28, 28))
+    button.setFixedSize(68, 62)
+    button.setCursor(Qt.CursorShape.PointingHandCursor)
+    icon = QIcon(strip([slot], 28, button.palette().windowText().color().name()))
+    icon.addPixmap(strip([slot], 28, INK), QIcon.Mode.Normal, QIcon.State.On)
+    button.setIcon(icon)
+    button.setStyleSheet(
+        "QToolButton { border: 2px solid transparent; border-radius: 10px; }"
+        "QToolButton:hover { background: rgba(127, 127, 127, 50); }"
+        f"QToolButton:checked {{ background: {PAPER}; color: {INK}; }}"
+        "QToolButton:focus { border-color: palette(highlight); }"
+    )
+    return button
+
+
 class _TrialDialog(QDialog):
     """compare는 바꿀 설정을 받아 무엇이 달라지는지 글로 알려 준다."""
 
@@ -99,7 +131,7 @@ class CriteriaDialog(_TrialDialog):
             cell = QVBoxLayout()
             cell.addWidget(box)
             cell.addWidget(_note(note))
-            form.addRow(name, cell)
+            form.addRow(_slot_label(["flower", "plume"], name) if key.startswith("flower_plume") else QLabel(name), cell)
         self._set(options)
         for box in self.boxes.values():
             box.currentIndexChanged.connect(self._show_effect)
@@ -125,13 +157,14 @@ class RulesDialog(_TrialDialog):
         super().__init__("내 규칙", compare, parent)
         self.resize(720, 560)
         self.list = QListWidget()
+        self.list.setIconSize(strip(SLOTS, 20, INK).deviceIndependentSize().toSize())
         for rule in rules:
             self._list(rule)
         self.list.itemChanged.connect(self._show_effect)
         self.remove = QPushButton("고른 규칙 지우기", autoDefault=False)
         self.remove.clicked.connect(self._remove)
 
-        self.slots = {key: QCheckBox(slot["name"].split()[-1]) for key, slot in SLOTS.items()}
+        self.slots = {slot: _slot_button(slot) for slot in SLOTS}
         self.main = QComboBox()
         self.subs = {key: QCheckBox(stat_name(key)) for key in SUB_KEYS}
         self.keep = QComboBox()
@@ -171,7 +204,8 @@ class RulesDialog(_TrialDialog):
         self._show_effect()
 
     def _list(self, rule: Rule) -> None:
-        item = QListWidgetItem(f"{'항상 남김' if rule.keep else '항상 폐기'}: {rule}")
+        picture = strip(rule.slots or SLOTS, 20, self.palette().windowText().color().name(), others=True)
+        item = QListWidgetItem(QIcon(picture), f"{'항상 남김' if rule.keep else '항상 폐기'}: {rule}")
         item.setData(Qt.ItemDataRole.UserRole, rule)
         item.setCheckState(Qt.CheckState.Checked if rule.enabled else Qt.CheckState.Unchecked)
         self.list.addItem(item)

@@ -9,7 +9,8 @@ import winsound
 from collections import Counter
 
 import cv2
-from PySide6.QtCore import QLibraryInfo, QTimer, QTranslator, Signal
+from PySide6.QtCore import QLibraryInfo, QSize, QTimer, QTranslator, Signal
+from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -31,8 +32,10 @@ from gaj.parse import NAMES, SLOTS
 from gaj.presets import store, update
 from gaj.recognize import Reading
 from gaj.session import Session
+from gaj.ui.album import Album
 from gaj.ui.characters import CharacterDialog
 from gaj.ui.criteria import CriteriaDialog, RulesDialog
+from gaj.ui.icons import strip
 from gaj.ui.overlay import Overlay
 from gaj.vision.panel import Place
 
@@ -70,6 +73,7 @@ class MainWindow(QWidget):
         self.resize(1300, 600)
         self.presets, self.options = presets, options
         self.overlay = Overlay()
+        self.album = Album()
         self.session = Session()
         self._game: int | None = None
         self._panel: Place | None = None
@@ -92,6 +96,13 @@ class MainWindow(QWidget):
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.verticalHeader().setDefaultSectionSize(42)
+        self.table.setIconSize(QSize(36, 36))
+        color = self.palette().windowText().color().name()
+        self._slot_icons = {slot: strip([slot], 22, color) for slot in SLOTS}
+        self._redraw = QTimer(self, singleShot=True, interval=200)  # 그림이 여러 장 잇달아 와도 한 번에 그린다
+        self._redraw.timeout.connect(self._refresh)
+        self.album.arrived.connect(lambda: self._redraw.isActive() or self._redraw.start())
 
         top = QHBoxLayout()
         top.addWidget(self.status, 1)
@@ -188,8 +199,9 @@ class MainWindow(QWidget):
                 ", ".join(map(str, a.subs)),
                 who(j) if j.profile else ", ".join(j.reasons),
             )
+            pictures = {2: self.album.piece(a.set, a.slot), 3: self._slot_icons[a.slot]}
             for column, text in enumerate(cells):
-                self.table.setItem(row, column, QTableWidgetItem(text))
+                self.table.setItem(row, column, QTableWidgetItem(QIcon(pictures.get(column) or QPixmap()), text))
         self.table.resizeColumnsToContents()
         for column in range(len(COLUMNS)):  # Windows 11 모양에서는 너비를 모자라게 계산해 글자가 `...`으로 줄어든다
             self.table.setColumnWidth(column, self.table.columnWidth(column) + 24)
@@ -212,7 +224,7 @@ class MainWindow(QWidget):
         if self.presets is None:
             return
         names = list(dict.fromkeys(p.character for p in self.presets.profiles))
-        dialog = CharacterDialog(names, self.options.characters, self)
+        dialog = CharacterDialog(names, self.options.characters, self.album, self)
         if dialog.exec():
             self.change({"characters": dialog.chosen()})
 
@@ -313,4 +325,5 @@ def run() -> None:
     window.check_sheet()
     app.exec()
     stop.set()
+    window.album.close()
     worker.join()
