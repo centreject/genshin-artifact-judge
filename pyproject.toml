@@ -13,6 +13,7 @@ dependencies = [
     "numpy>=2",
     "opencv-python>=5.1",
     "PyYAML>=6",
+    "PySide6-Essentials>=6.12,<7",
     "windows-capture>=2.0,<3",
     # Windows 내장 OCR
     "winrt-runtime>=4,<5",
@@ -23,6 +24,9 @@ dependencies = [
     "winrt-Windows.Media.Ocr",
     "winrt-Windows.Storage.Streams",
 ]
+
+[project.gui-scripts]
+gaj = "gaj.ui.app:run"
 
 [project.optional-dependencies]
 dev = ["pytest>=9"]

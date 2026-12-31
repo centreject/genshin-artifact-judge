@@ -23,6 +23,7 @@ user32.IsWindow.argtypes = user32.IsWindowVisible.argtypes = [wintypes.HWND]
 user32.GetForegroundWindow.restype = wintypes.HWND
 user32.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
 user32.ClientToScreen.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, *[ctypes.c_int] * 4, wintypes.UINT]
 user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
 user32.GetThreadDpiAwarenessContext.restype = ctypes.c_void_p
 user32.GetAwarenessFromDpiAwarenessContext.argtypes = [ctypes.c_void_p]
@@ -93,6 +94,11 @@ def client_rect(hwnd: int) -> Rect:
     return Rect(origin.x, origin.y, origin.x + size.right, origin.y + size.bottom)
 
 
+def put_on_top(hwnd: int, rect: Rect) -> None:
+    """우리 창을 이 자리에 놓고 항상 맨 위에 둔다. 게임에서 입력을 빼앗지 않는다."""
+    user32.SetWindowPos(hwnd, -1, rect.left, rect.top, *rect.size, 0x0010)  # HWND_TOPMOST, SWP_NOACTIVATE
+
+
 def _frame_rect(hwnd: int) -> Rect:
     """제목 줄과 테두리를 포함해 눈에 보이는 창 영역. WGC 프레임의 크기와 같다."""
     rect = wintypes.RECT()
@@ -121,7 +127,7 @@ class WgcGrabber:
 
         @capture.event
         def on_frame_arrived(frame, _control):
-            self._frame = cv2.cvtColor(frame.frame_buffer, cv2.COLOR_BGRA2BGR)
+            self._frame = frame.frame_buffer  # 버퍼는 프레임마다 따로라 계속 들고 있어도 된다
 
         @capture.event
         def on_closed():
@@ -130,8 +136,11 @@ class WgcGrabber:
         self._control = capture.start_free_threaded()
 
     def grab(self) -> np.ndarray | None:
+        """가장 최근 화면. 프레임이 올 때마다 색을 바꾸면 CPU 코어 하나를 다 쓰므로 부를 때만 바꾼다."""
         frame = self._frame
-        return None if frame is None else crop_client(frame, _frame_rect(self._hwnd), client_rect(self._hwnd))
+        if frame is None:
+            return None
+        return cv2.cvtColor(crop_client(frame, _frame_rect(self._hwnd), client_rect(self._hwnd)), cv2.COLOR_BGRA2BGR)
 
     def close(self) -> None:
         self._control.stop()

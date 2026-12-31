@@ -56,3 +56,20 @@ def test_same_artifact_at_a_new_resolution_is_a_new_screen():
     bigger = cv2.resize(A, None, fx=4 / 3, fy=4 / 3)
 
     assert feed(detector, bigger, bigger, bigger) == [False, False, True]
+
+
+def test_live_view_fires_again_after_looking_at_another_screen():
+    """실시간 판정에서는 앞의 성유물로 돌아가도 다시 판정해야 한다."""
+    detector = SettleDetector(still=2, remember_all=False)
+
+    assert feed(detector, A, A, B, B, A, A) == [False, True, False, True, False, True]
+
+
+def test_knows_whether_the_last_reported_screen_is_still_showing():
+    detector = SettleDetector(still=2, remember_all=False)
+    showing = []
+    for screen in (A, A, B, A, B, B):
+        detector.update(screen)
+        showing.append(detector.showing_last)
+
+    assert showing == [False, True, False, True, False, True]

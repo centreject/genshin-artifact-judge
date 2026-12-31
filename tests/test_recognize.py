@@ -2,6 +2,7 @@
 
 import dataclasses
 import json
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import cv2
@@ -33,9 +34,8 @@ def test_accuracy(scale):
         assert held == []  # 실제 화면은 모두 읽어야 한다. 새 화면을 추가하다 깨지면 이유를 보고 기준을 정한다.
 
 
-def test_full_screen_reads_the_same_as_its_panel():
-    path = next((SCREENS / "full_masked").iterdir())
-
+@pytest.mark.parametrize("path", sorted((SCREENS / "full_masked").iterdir()), ids=lambda p: p.name)
+def test_full_screen_reads_the_same_as_its_panel(path):
     assert recognize(load_image(path)) == recognize(load_image(SCREENS / "panels" / path.name))
 
 
@@ -46,13 +46,24 @@ def test_readings_that_disagree_are_not_trusted():
 
     def unstable(img):
         calls.append(img.shape)
-        change = ("3.5%", "3.9%") if len(calls) == 1 else ("", "")
+        change = ("3.5%", "3.9%") if img.shape[1] > 700 else ("", "")  # 큰 쪽만 다르게 읽힌다
         return [(y, x, text.replace(*change)) for y, x, text in read_lines(img)]
 
     reading = recognize(load_image(SCREENS / "panels" / label["file"]), read=unstable)
 
     assert len(calls) == 2
     assert any("부옵션" in problem for problem in reading.problems)
+
+
+def test_both_sizes_are_read_at_the_same_time():
+    """한 번 읽는 데 40ms쯤 걸린다. 차례로 읽으면 판정이 그만큼 늦게 뜬다."""
+    together = threading.Barrier(2, timeout=5)
+
+    def read(img):
+        together.wait()  # 혼자 불리면 5초 뒤에 오류가 난다
+        return read_lines(img)
+
+    assert recognize(load_image(SCREENS / "panels" / LABELS[0]["file"]), read=read).problems == []
 
 
 def test_missing_pending_mark_is_noticed_by_its_faint_color():
