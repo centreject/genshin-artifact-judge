@@ -13,11 +13,16 @@ def _same(a: np.ndarray, b: np.ndarray) -> bool:
 
 
 class SettleDetector:
-    """새 화면이 나타나 멈추면 한 번만 True를 돌려준다. 이미 알린 화면으로 돌아가면 알리지 않는다."""
+    """새 화면이 나타나 멈추면 한 번만 True를 돌려준다.
 
-    def __init__(self, still: int = 3):
+    remember_all이면 전에 알린 화면으로 돌아가도 알리지 않는다. 아니면 바로 앞에 알린 화면만 기억한다.
+    """
+
+    def __init__(self, still: int = 3, remember_all: bool = True):
         self._still = still  # 연속으로 몇 번 같아야 멈춘 것으로 볼지
+        self._remember_all = remember_all
         self._size = None
+        self.showing_last = False  # 마지막으로 알린 화면이 지금도 보이는지
 
     def update(self, image: np.ndarray) -> bool:
         if image.shape != self._size:  # 해상도가 바뀌면 같은 성유물도 새 화면으로 본다
@@ -31,7 +36,8 @@ class SettleDetector:
             self._anchor, self._count = view, 0
         self._count += 1
 
-        if self._count != self._still or any(_same(view, seen) for seen in self._seen):
-            return False
-        self._seen.append(view)
-        return True
+        fires = self._count == self._still and not any(_same(view, seen) for seen in self._seen)
+        if fires:
+            self._seen = [*self._seen, view] if self._remember_all else [view]
+        self.showing_last = bool(self._seen) and _same(view, self._seen[-1])
+        return fires

@@ -12,15 +12,18 @@ from pathlib import Path
 import numpy as np
 
 from gaj.images import load_image, region, save_png
+from gaj.vision.panel import SALVAGE, find_place
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "raw" / "screens"
 FIXTURES = ROOT / "tests" / "fixtures" / "screens"
 
-# 16:9 가방 화면에서의 자리(비율). 원신 7.2의 2560x1440 화면에서 쟀다.
-# 패널은 (1744, 160)~(2400, 1280), UID 글자는 (2240, 1408)~(2478, 1429)이고 둘 다 여유를 두었다.
+# 16:9 화면에서의 자리(비율). 원신 7.2의 2560x1440 화면에서 쟀다.
+# 패널은 가방 화면에서 (1744, 160)~(2400, 1280), 분해 화면에서 (1795, 160)~(2499, 1153)이고,
+# UID 글자는 (2240, 1408)~(2478, 1429)이다. 모두 여유를 두었다.
 # 데이터 수집에만 쓴다. P1의 인식기는 패널 위치를 직접 찾는다.
 PANEL_BOX = (0.675, 0.10, 0.945, 0.90)
+SALVAGE_BOX = (0.695, 0.10, 0.983, 0.80)
 UID_BOX = (0.82, 0.955, 1.0, 1.0)
 
 
@@ -33,7 +36,8 @@ def export(raw: Path, out: Path, full: bool) -> None:
     height, width = img.shape[:2]
     if abs(width / height - 16 / 9) > 0.01:
         raise ValueError(f"16:9 화면이 아닙니다: {raw.name} ({width}x{height})")
-    save_png(out / "panels" / raw.name, region(img, PANEL_BOX), compression=9)
+    box = SALVAGE_BOX if find_place(img) == SALVAGE else PANEL_BOX
+    save_png(out / "panels" / raw.name, region(img, box), compression=9)
     if full:
         region(img, UID_BOX)[:] = 0
         save_png(out / "full_masked" / raw.name, img, compression=9)

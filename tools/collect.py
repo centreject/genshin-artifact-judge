@@ -11,25 +11,13 @@ import time
 import winsound
 from datetime import datetime
 
-import cv2
-import numpy as np
-
 from export_fixtures import RAW
 from gaj.capture.change import SettleDetector
 from gaj.capture.window import WgcGrabber, find_window, is_foreground, is_open
 from gaj.images import region, save_png
+from gaj.vision.panel import find_place
 
-# 상세 패널 안쪽만 본다. 바깥 배경이 움직여도 멈춘 것으로 판단하기 위해서다.
-WATCH_BOX = (0.685, 0.115, 0.935, 0.885)
 POLL_SECONDS = 0.1
-
-# 글자가 없는 패널 왼쪽 여백과 그 바탕색(BGR). 원신 7.2의 저장본 57장에서 모두 정확히 이 색이었다.
-PAPER_BOX = (0.684, 0.40, 0.692, 0.82)
-PAPER = np.array((216, 229, 236))
-
-
-def shows_panel(frame: np.ndarray) -> bool:
-    return bool(cv2.inRange(region(frame, PAPER_BOX), PAPER - 8, PAPER + 8).all())
 
 
 def main() -> None:
@@ -50,7 +38,8 @@ def main() -> None:
             except ValueError as error:  # 해상도나 창 크기를 바꾸는 중
                 print(error)
                 continue
-            if frame is None or not shows_panel(frame) or not detector.update(region(frame, WATCH_BOX)):
+            place = None if frame is None else find_place(frame)
+            if place is None or not detector.update(region(frame, place.watch)):
                 continue
             height, width = frame.shape[:2]
             path = RAW / f"{datetime.now():%Y%m%d-%H%M%S-%f}-{width}x{height}.png"

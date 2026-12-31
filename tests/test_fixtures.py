@@ -48,6 +48,21 @@ def test_full_screen_keeps_everything_but_the_uid(raw, tmp_path):
     assert not uid_is_hidden(load_image(raw))
 
 
+def test_salvage_screen_crop_has_its_wider_panel(tmp_path):
+    """분해 화면의 패널은 가방 화면보다 오른쪽에 있고 더 넓다."""
+    img = np.zeros((1080, 1920, 3), np.uint8)
+    img[405:864, 1347:1873] = (216, 229, 236)  # 글 바탕
+    img[120, 1346] = (255, 0, 0)  # 패널 왼쪽 위
+    img[863, 1873] = (0, 255, 0)  # 패널 오른쪽 아래
+    img[1056:1073, 1680:1860] = (0, 0, 255)  # UID
+    save_png(tmp_path / "a.png", img)
+
+    export(tmp_path / "a.png", tmp_path / "out", full=False)
+
+    colors = {tuple(c) for c in load_image(tmp_path / "out" / "panels" / "a.png").reshape(-1, 3).tolist()}
+    assert colors == {(0, 0, 0), (216, 229, 236), (255, 0, 0), (0, 255, 0)}
+
+
 def test_other_aspect_ratios_are_refused(tmp_path):
     path = tmp_path / "wide.png"
     save_png(path, np.zeros((1080, 2560, 3), np.uint8))
