@@ -1,7 +1,7 @@
-"""이미지에서 성유물을 읽고 판정한다.
+"""성유물을 읽고 판정한다.
 
-    python -m gaj 화면.png [화면2.png ...]
-    python -m gaj --json 화면.png
+    python -m gaj                             게임 위에 판정을 띄우는 앱
+    python -m gaj [--json] 화면.png [...]     이미지에서 읽기
 """
 
 import argparse
@@ -12,18 +12,10 @@ from pathlib import Path
 
 from gaj import settings
 from gaj.images import load_image
-from gaj.judge import Judgement, Verdict, judge
+from gaj.judge import LABELS, Judgement, judge, numbers, who
 from gaj.parse import NAMES, SLOTS
 from gaj.presets import store
 from gaj.recognize import Reading, recognize
-
-LABELS = {
-    Verdict.KEEP: "보존",
-    Verdict.PRIORITY: "우선 강화",
-    Verdict.UPGRADE: "강화",
-    Verdict.HOLD: "보류",
-    Verdict.DISCARD: "폐기",
-}
 
 
 def describe(reading: Reading, judgement: Judgement | None) -> str:
@@ -31,14 +23,10 @@ def describe(reading: Reading, judgement: Judgement | None) -> str:
     a = reading.artifact
     parts = [LABELS[judgement.verdict]] if judgement else []
     if a:
-        subs = ", ".join(
-            f"{NAMES[s.key]}+{s.value}{'%' if s.key.endswith('_') else ''}{'' if s.active else ' (대기)'}" for s in a.subs
-        )
+        subs = ", ".join(map(str, a.subs))
         parts.append(f"{a.name} ({a.set}, {SLOTS[a.slot]['name']}, {NAMES[a.main.key]}, +{a.level}) {subs}")
     if judgement and judgement.profile:
-        others = f" 외 {len(judgement.others)}개" if judgement.others else ""
-        parts.append(f"{judgement.profile.character} · {judgement.profile.build}{others}")
-        parts.append(f"유효 {judgement.score:g}/{judgement.score_max:g}, RV {judgement.rv:.1f}, CV {judgement.cv:.1f}")
+        parts += [who(judgement), numbers(judgement)]
     parts.append(", ".join(judgement.reasons if judgement else reading.problems))
     parts.append(judgement.action if judgement else "")
     return " | ".join(part for part in parts if part)
@@ -46,9 +34,13 @@ def describe(reading: Reading, judgement: Judgement | None) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="gaj", description="성유물 상세 화면을 읽고 판정한다")
-    parser.add_argument("images", nargs="+", type=Path, metavar="이미지")
+    parser.add_argument("images", nargs="*", type=Path, metavar="이미지", help="없으면 게임 위에 판정을 띄우는 앱을 켠다")
     parser.add_argument("--json", action="store_true", help="한 줄에 하나씩 JSON으로 출력한다")
     args = parser.parse_args(argv)
+    if not args.images:
+        from gaj.ui import app  # 이미지만 읽을 때는 화면 라이브러리가 필요 없다
+
+        return app.run()
 
     options, presets = settings.load(settings.PATH), store.load()
     if presets is None:
