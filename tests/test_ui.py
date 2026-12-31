@@ -305,6 +305,28 @@ def test_portrait_fades_into_the_window_when_not_owned(app, album):
     assert dialog.chosen() == ["소"] and not unknown.grab().isNull()
 
 
+def luminance(color):
+    """WCAG의 밝기. 대비 = (밝은 쪽 + 0.05) ÷ (어두운 쪽 + 0.05)"""
+    parts = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in color.getRgbF()[:3]]
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+
+@pytest.mark.parametrize("background, ink", [("#f3f3f3", "#1a1a1a"), ("#1e1e1e", "#ffffff")])
+@pytest.mark.parametrize("owned", [[], ["마비카"]])
+def test_name_can_be_read_even_when_not_owned(app, album, background, ink, owned):
+    """흐린 카드에서도 이름을 보고 찾아 켤 수 있어야 한다."""
+    palette = QPalette(app.palette())
+    palette.setColor(QPalette.ColorRole.Window, background)
+    palette.setColor(QPalette.ColorRole.WindowText, ink)
+    dialog = CharacterDialog(["마비카"], owned, album)
+    dialog.setPalette(palette)
+
+    image = dialog.boxes[0].grab().toImage()
+    name = [luminance(image.pixelColor(x, y)) for x in range(10, image.width() - 10) for y in range(int(image.height() * 0.83), image.height() - 4)]
+
+    assert (max(name) + 0.05) / (min(name) + 0.05) >= 4.5
+
+
 def test_whole_card_can_be_clicked(app, album):
     dialog = CharacterDialog(["마비카"], [], album)
     (card,) = dialog.boxes

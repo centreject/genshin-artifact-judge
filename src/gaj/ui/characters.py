@@ -50,13 +50,15 @@ class Card(QCheckBox):
         painter.setClipPath(whole)
         painter.fillRect(self.rect(), QColor(PAPER))
         self._paint_portrait(painter)
-        self._paint_name(painter)
-        if not self.isChecked():
-            fog = self.palette().color(QPalette.ColorRole.Window)
-            fog.setAlpha(110 if self.underMouse() else 160)
-            painter.fillPath(whole, fog)
-        else:
+        if self.isChecked():
             self._paint_check(painter)
+        else:
+            fog = self.palette().color(QPalette.ColorRole.Window)
+            fog.setAlpha(160)
+            painter.fillRect(QRectF(0, WIDTH, WIDTH, NAME), fog)
+            fog.setAlpha(110 if self.underMouse() else 160)
+            painter.fillRect(QRectF(0, 0, WIDTH, WIDTH), fog)
+        self._paint_name(painter)
         if self.hasFocus() or self.underMouse():
             edge = self.palette().color(QPalette.ColorRole.Highlight if self.hasFocus() else QPalette.ColorRole.WindowText)
             painter.setPen(QPen(edge, 2))
@@ -90,7 +92,7 @@ class Card(QCheckBox):
         if width > room:  # 긴 이름은 잘라 내지 않고 줄여서 다 보여 준다
             font.setPixelSize(int(13 * room / width))
         painter.setFont(font)
-        painter.setPen(QColor(INK))
+        painter.setPen(QColor(INK) if self.isChecked() else self.palette().color(QPalette.ColorRole.WindowText))
         painter.drawText(QRectF(0, WIDTH, WIDTH, NAME), Qt.AlignmentFlag.AlignCenter, self.text())
 
     def _paint_check(self, painter: QPainter) -> None:
