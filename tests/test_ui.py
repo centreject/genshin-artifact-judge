@@ -2,29 +2,33 @@
 
 import dataclasses
 import os
+import time
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # 테스트가 화면에 창을 띄우지 않게 한다
 
 import pytest
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QTextDocument
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QPalette, QPixmap, QTextDocument
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_labels import LABELS, to_artifact
 
-from gaj import settings
+from gaj import pictures, settings
 from gaj.capture.window import Rect
 from gaj.judge import Judgement, Verdict
 from gaj.live import HIDDEN, READING
-from gaj.parse import Sub
+from gaj.parse import SLOTS, Sub
 from gaj.presets import store
 from gaj.presets.convert import Profile
 from gaj.presets.store import Presets
 from gaj.presets.update import Update
 from gaj.recognize import Reading
 from gaj.settings import CHOICES, Rule, Settings
+from gaj.ui.album import Album
 from gaj.ui.app import MainWindow
 from gaj.ui.characters import CharacterDialog
 from gaj.ui.criteria import CriteriaDialog, RulesDialog
+from gaj.ui.icons import strip
 from gaj.ui.overlay import Overlay, card
 from gaj.vision.panel import BAG
 
@@ -37,6 +41,49 @@ GOOD = Judgement(
 @pytest.fixture(scope="session")
 def app():
     return QApplication.instance() or QApplication([])
+
+
+def until(app, done):
+    """뒤에서 도는 일이 끝날 때까지 화면의 일을 처리한다."""
+    end = time.monotonic() + 5
+    while not done():
+        assert time.monotonic() < end, "기다려도 끝나지 않는다"
+        app.processEvents()
+
+
+HOST = "https://act-webstatic.hoyoverse.com/"
+WIKI = pictures.Index(
+    {
+        "마비카": pictures.Portrait(f"{HOST}mavuika.png", 5, f"{HOST}pyro.png"),
+        "푸리나": pictures.Portrait(f"{HOST}furina.png", 5, f"{HOST}hydro.png"),
+    },
+    {"숲의기억/flower": f"{HOST}deepwood-flower.png"},
+)
+
+
+@pytest.fixture
+def wiki(app, monkeypatch, tmp_path):
+    """인터넷 대신 빨간 그림을 준다. asked에는 받은 것이 차례로 적힌다."""
+    monkeypatch.setattr(pictures, "FOLDER", tmp_path / "pictures")
+    asked = []
+
+    def download(url):
+        asked.append(url)
+        pictures.FOLDER.mkdir(exist_ok=True)
+        red = QPixmap(64, 64)
+        red.fill("#ff0000")
+        red.save(str(pictures._path(url)), "PNG")
+
+    monkeypatch.setattr(pictures, "fetch_index", lambda: asked.append("목록") or WIKI)
+    monkeypatch.setattr(pictures, "download", download)
+    return asked
+
+
+@pytest.fixture
+def album(wiki):
+    album = Album()
+    yield album
+    album.close()
 
 
 def text(judgement):
@@ -86,8 +133,8 @@ HEALER = Profile("야오야오", "치유 서포터 (숲기4)", ["숲의 기억"]
 
 
 @pytest.fixture
-def window(app, monkeypatch, tmp_path):
-    """사용자 PC의 실제 설정과 기준을 건드리지 않고, 시트도 받지 않는다."""
+def window(app, wiki, monkeypatch, tmp_path):
+    """사용자 PC의 실제 설정과 기준을 건드리지 않고, 시트와 그림도 받지 않는다."""
     monkeypatch.setattr(settings, "PATH", tmp_path / "settings.yaml")
     monkeypatch.setattr(store, "FOLDER", tmp_path / "presets")
     beeps = []
@@ -96,6 +143,7 @@ def window(app, monkeypatch, tmp_path):
     window.beeps = beeps
     yield window
     window.overlay.close()
+    window.album.close()
 
 
 def rows(window):
@@ -115,6 +163,17 @@ def test_artifact_that_still_needs_a_lock_is_listed(window):
 
     window.show_now(Reading(dataclasses.replace(ARTIFACT, locked=True), []), BAG)
     assert rows(window) == []
+
+
+def test_listed_artifact_has_its_picture_and_slot_icon(app, window):
+    """그림은 받는 대로 채워진다. 받기 전에도 글자는 모두 보인다."""
+    window.show_now(READ, BAG)
+    name, place = window.table.item(0, 2), window.table.item(0, 3)
+    assert name.icon().isNull() and ARTIFACT.name in name.text()
+    assert not place.icon().isNull() and "생명의 꽃" in place.text()
+
+    until(app, lambda: not window.table.item(0, 2).icon().isNull())
+    assert window.table.item(0, 2).icon().pixmap(8, 8).toImage().pixelColor(4, 4).name() == "#ff0000"
 
 
 def test_locked_artifact_that_became_junk_is_listed(window):
@@ -178,23 +237,135 @@ def test_unsupported_screen_shape_is_explained(window, monkeypatch):
     assert "기다리는 중" in window.status.text()
 
 
+# ---- 그림
+
+
+def test_picture_is_fetched_once_when_it_is_needed(app, album, wiki):
+    """처음에는 없다고 하고 뒤에서 받는다."""
+    arrived = []
+    album.arrived.connect(lambda: arrived.append(1))
+    assert wiki == [] and album.piece("숲의 기억", "flower") is None
+
+    until(app, lambda: album.piece("숲의 기억", "flower") and len(arrived) == 2)
+    assert album.piece("숲의 기억", "flower").toImage().pixelColor(5, 5).name() == "#ff0000"
+    assert wiki == ["목록", f"{HOST}deepwood-flower.png"]
+
+
+def test_unknown_names_do_not_ask_again_and_again(app, album, wiki):
+    assert album.character("처음 보는 사람") is None
+    until(app, lambda: album.character("마비카"))
+
+    assert album.character("처음 보는 사람") is None and album.piece("없는 세트", "flower") is None
+    assert wiki == ["목록"]
+
+
+def test_no_internet_means_no_pictures_and_no_hammering(app, album, monkeypatch):
+    tries = []
+    monkeypatch.setattr(pictures, "fetch_index", lambda: tries.append(1) or pictures.download("인터넷 없음"))
+    monkeypatch.setattr(pictures, "download", lambda url: (_ for _ in ()).throw(OSError(url)))
+
+    assert album.character("마비카") is None
+    until(app, lambda: album.resting)
+    for _ in range(5):
+        assert album.character("마비카") is None and album.piece("숲의 기억", "flower") is None
+    assert tries == [1]
+
+
+def test_every_slot_has_its_own_icon(app):
+    icons = [strip([slot], 32, "#ffffff").toImage() for slot in SLOTS]
+
+    for i, icon in enumerate(icons):
+        inked = sum(icon.pixelColor(x, y).alpha() > 128 for x in range(icon.width()) for y in range(icon.height()))
+        assert inked > icon.width() * icon.height() * 0.1
+        assert all(icon != other for other in icons[:i])
+    assert strip(["flower"], 20, "#ffffff", others=True).width() == strip(list(SLOTS), 20, "#ffffff").width()  # 자리를 맞춘다
+
+
 # ---- 보유 캐릭터
 
 
-def test_owned_characters_are_checked_in_the_list(app):
-    dialog = CharacterDialog(["마비카", "푸리나", "소"], ["소", "마비카"])
+def middle(card):
+    """초상 가운데의 색."""
+    return card.grab().toImage().pixelColor(card.width() // 2, card.height() // 3)
+
+
+def test_portrait_fades_into_the_window_when_not_owned(app, album):
+    dialog = CharacterDialog(["마비카", "소"], ["마비카"], album)
+    card, unknown = dialog.boxes
+    before = middle(card)
+    until(app, lambda: album.character("마비카") and album.pixmap(album.character("마비카").url))
+
+    window = dialog.palette().color(QPalette.ColorRole.Window)
+    contrast = lambda: sum(abs(a - b) for a, b in zip(middle(card).getRgb()[:3], window.getRgb()[:3]))
+    assert middle(card).name() == "#ff0000" != before.name()
+    clear = contrast()
+    card.click()
+    assert not card.isChecked() and contrast() < clear * 0.6
+    unknown.click()  # 위키에 아직 없는 캐릭터도 이름으로 고를 수 있다
+    assert dialog.chosen() == ["소"] and not unknown.grab().isNull()
+
+
+def luminance(color):
+    """WCAG의 밝기. 대비 = (밝은 쪽 + 0.05) ÷ (어두운 쪽 + 0.05)"""
+    parts = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in color.getRgbF()[:3]]
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+
+@pytest.mark.parametrize("background, ink", [("#f3f3f3", "#1a1a1a"), ("#1e1e1e", "#ffffff")])
+@pytest.mark.parametrize("owned", [[], ["마비카"]])
+def test_name_can_be_read_even_when_not_owned(app, album, background, ink, owned):
+    """흐린 카드에서도 이름을 보고 찾아 켤 수 있어야 한다."""
+    palette = QPalette(app.palette())
+    palette.setColor(QPalette.ColorRole.Window, background)
+    palette.setColor(QPalette.ColorRole.WindowText, ink)
+    dialog = CharacterDialog(["마비카"], owned, album)
+    dialog.setPalette(palette)
+
+    image = dialog.boxes[0].grab().toImage()
+    name = [luminance(image.pixelColor(x, y)) for x in range(10, image.width() - 10) for y in range(int(image.height() * 0.83), image.height() - 4)]
+
+    assert (max(name) + 0.05) / (min(name) + 0.05) >= 4.5
+
+
+def test_whole_card_can_be_clicked(app, album):
+    dialog = CharacterDialog(["마비카"], [], album)
+    (card,) = dialog.boxes
+
+    for spot in (QPoint(3, 3), QPoint(card.width() - 3, card.height() - 3)):
+        before = card.isChecked()
+        QTest.mouseClick(card, Qt.MouseButton.LeftButton, pos=spot)
+        assert card.isChecked() != before
+
+
+def test_cards_fill_the_width_of_the_window(app, album):
+    dialog = CharacterDialog([f"캐릭터 {i}" for i in range(30)], [], album)
+
+    def first_row():
+        app.processEvents()
+        return sum(box.y() == dialog.boxes[0].y() for box in dialog.boxes)
+
+    dialog.resize(1300, 600)
+    dialog.show()
+    assert first_row() == 10  # 처음 열 때부터 맞아야 한다
+    dialog.resize(700, 600)
+    assert first_row() == 5
+    dialog.close()
+
+
+def test_owned_characters_are_checked_in_the_list(app, album):
+    dialog = CharacterDialog(["마비카", "푸리나", "소"], ["소", "마비카"], album)
 
     assert dialog.chosen() == ["마비카", "소"]  # 시트 순서
     dialog.boxes[1].setChecked(True)
     assert dialog.chosen() == ["마비카", "푸리나", "소"]
 
 
-def test_everyone_is_checked_until_the_user_chooses(app):
-    assert CharacterDialog(["마비카", "푸리나"], None).chosen() == ["마비카", "푸리나"]
+def test_everyone_is_checked_until_the_user_chooses(app, album):
+    assert CharacterDialog(["마비카", "푸리나"], None, album).chosen() == ["마비카", "푸리나"]
 
 
-def test_searching_hides_the_others_but_keeps_their_checks(app):
-    dialog = CharacterDialog(["마비카", "푸리나", "소"], ["소"])
+def test_searching_hides_the_others_but_keeps_their_checks(app, album):
+    dialog = CharacterDialog(["마비카", "푸리나", "소"], ["소"], album)
 
     dialog.search.setText("푸리")
 
@@ -202,8 +373,8 @@ def test_searching_hides_the_others_but_keeps_their_checks(app):
     assert dialog.chosen() == ["소"]
 
 
-def test_buttons_change_only_what_the_search_shows(app):
-    dialog = CharacterDialog(["마비카", "푸리나", "소"], ["소"])
+def test_buttons_change_only_what_the_search_shows(app, album):
+    dialog = CharacterDialog(["마비카", "푸리나", "소"], ["소"], album)
     dialog.search.setText("푸리")
 
     dialog.all_on.click()
@@ -222,7 +393,7 @@ def test_changing_owned_characters_judges_again_and_is_saved(window):
     assert settings.load(settings.PATH).characters == ["야오야오"]
 
 
-def test_characters_missing_from_the_sheet_are_pointed_out(app):
+def test_characters_missing_from_the_sheet_are_pointed_out(app, wiki):
     window = MainWindow(Presets("7.3", "", {}, [DEALER]), Settings(characters=["타이나리", "없는 사람"]))
 
     assert "없는 사람" in window.problem.text()
@@ -303,6 +474,16 @@ def test_rule_made_in_the_window_is_used_at_once(window, monkeypatch):
     assert "내 규칙: 꽃에 공격력% + 치명타 피해" in window.overlay.text()
     assert rows(window)[0][:2] == ["잠금 필요", "강화"]
     assert settings.load(settings.PATH).rules == [Rule(True, ["flower"], None, ["atk_", "cd_"])]
+
+
+def test_slots_are_shown_with_icons_and_names(app):
+    dialog = RulesDialog([CRIT_FLOWER, NO_DEFENSE], lambda _: "")
+
+    assert [(button.text(), button.icon().isNull()) for button in dialog.slots.values()] == [
+        (name, False) for name in ("꽃", "깃털", "모래", "성배", "왕관")
+    ]
+    icons = [dialog.list.item(row).icon() for row in range(2)]
+    assert not any(icon.isNull() for icon in icons) and icons[0].availableSizes() == icons[1].availableSizes()
 
 
 def test_rules_can_be_switched_off_and_removed(app):
