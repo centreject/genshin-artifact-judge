@@ -84,7 +84,7 @@ def test_picture_is_saved_and_found_by_its_address(wiki):
 
     assert pictures.saved(url).read_bytes() == PNG
     assert pictures.saved(url).parent == pictures.FOLDER  # 주소에 무엇이 있든 이 폴더 밖에 쓰지 않는다
-    assert " " not in wiki[-1] and "호두" not in wiki[-1] and "resize" in wiki[-1]
+    assert wiki == [f"{HOST}../../%ED%98%B8%EB%91%90%20%281%29.png"]  # 압축본이 아니라 원본을 받는다
 
 
 @pytest.mark.parametrize("url", ["http://act-webstatic.hoyoverse.com/a.png", "https://hoyoverse.com.example.test/a.png", "file:///C:/a.png", "a.png"])

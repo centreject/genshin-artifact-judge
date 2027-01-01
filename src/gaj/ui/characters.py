@@ -1,7 +1,7 @@
 """보유한 캐릭터를 고르는 창."""
 
 from PySide6.QtCore import QEvent, QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetricsF, QLinearGradient, QPainter, QPainterPath, QPalette, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QLinearGradient, QPainter, QPainterPath, QPalette, QPen, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -19,8 +19,9 @@ from PySide6.QtWidgets import (
 from gaj.ui.album import Album
 from gaj.ui.icons import INK, PAPER
 
-WIDTH, NAME = 112, 28  # 카드의 너비와 이름 칸의 높이. 초상은 정사각형이다
+WIDTH, NAME = 152, 38  # 카드의 너비와 이름 칸의 높이. 초상은 정사각형이다
 GAP = 10
+ELEMENT = 24
 OWNED = "#2a9d5c"
 RARITIES = {  # 게임의 등급 바탕색 (위, 가운데, 아래)
     5: ("#695453", "#a1704e", "#e4ab52"),
@@ -44,7 +45,7 @@ class Card(QCheckBox):
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
-        painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         whole = QPainterPath()
         whole.addRoundedRect(QRectF(self.rect()), 8, 8)
         painter.setClipPath(whole)
@@ -75,22 +76,29 @@ class Card(QCheckBox):
         for at, color in zip((0, 0.45, 1), RARITIES.get(portrait.rarity, UNKNOWN) if portrait else UNKNOWN):
             back.setColorAt(at, QColor(color))
         painter.fillPath(area, back)
-        if portrait and (picture := self._album.pixmap(portrait.url)):
+        if portrait and (picture := self._picture(portrait.url, WIDTH)):
             painter.save()
             painter.setClipPath(area, Qt.ClipOperation.IntersectClip)
-            painter.drawPixmap(QRectF(0, 0, WIDTH, WIDTH), picture, QRectF(picture.rect()))
+            painter.drawPixmap(0, 0, picture)
             painter.restore()
-        if portrait and portrait.element and (element := self._album.pixmap(portrait.element)):
-            painter.drawPixmap(QRectF(4, 4, 24, 24), element, QRectF(element.rect()))
+        if portrait and portrait.element and (element := self._picture(portrait.element, ELEMENT)):
+            painter.drawPixmap(5, 5, element)
+
+    def _picture(self, url: str, side: int) -> QPixmap | None:
+        """화면의 실제 픽셀 수에 맞춘 그림. Windows 화면 배율이 125%면 152가 190픽셀이다."""
+        ratio = self.devicePixelRatioF()
+        if picture := self._album.pixmap(url, round(side * ratio)):
+            picture.setDevicePixelRatio(ratio)
+        return picture
 
     def _paint_name(self, painter: QPainter) -> None:
         font = QFont(self.font())
-        font.setPixelSize(13)
+        font.setPixelSize(15)
         font.setBold(True)
         room = WIDTH - 8
         width = QFontMetricsF(font).horizontalAdvance(self.text())
         if width > room:  # 긴 이름은 잘라 내지 않고 줄여서 다 보여 준다
-            font.setPixelSize(int(13 * room / width))
+            font.setPixelSize(int(15 * room / width))
         painter.setFont(font)
         painter.setPen(QColor(INK) if self.isChecked() else self.palette().color(QPalette.ColorRole.WindowText))
         painter.drawText(QRectF(0, WIDTH, WIDTH, NAME), Qt.AlignmentFlag.AlignCenter, self.text())
@@ -109,7 +117,7 @@ class CharacterDialog(QDialog):
         """owned가 None이면 아직 고른 적이 없어 모두 켜 둔다."""
         super().__init__(parent)
         self.setWindowTitle("보유 캐릭터")
-        self.resize(1030, 760)
+        self.resize(1060, 800)
         self.search = QLineEdit(placeholderText="이름으로 찾기")
         self.search.textChanged.connect(self._arrange)
         self._count = QLabel()

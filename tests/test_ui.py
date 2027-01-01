@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # 테스트가 화면에 
 
 import pytest
 from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QPalette, QPixmap, QTextDocument
+from PySide6.QtGui import QColor, QPainter, QPalette, QPixmap, QTextDocument
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_labels import LABELS, to_artifact
@@ -332,6 +332,27 @@ def test_portrait_fades_into_the_window_when_not_owned(app, album):
     assert dialog.chosen() == ["소"] and not unknown.grab().isNull()
 
 
+def test_portrait_is_shrunk_without_skipping_pixels(app, album, monkeypatch):
+    """그릴 때 대충 줄이면 픽셀을 건너뛰어 가는 선이 끊긴다. 한 줄 걸러 검은 그림은 고른 회색으로 보여야 한다."""
+    stripes = QPixmap(256, 256)
+    stripes.fill("white")
+    painter = QPainter(stripes)
+    for x in range(0, 256, 2):
+        painter.fillRect(x, 0, 1, 256, QColor("black"))
+    painter.end()
+    pictures.FOLDER.mkdir()
+    for portrait in WIKI.characters.values():
+        stripes.save(str(pictures._path(portrait.url)), "PNG")
+    monkeypatch.setattr(pictures, "load_index", lambda: WIKI)
+
+    (card,) = CharacterDialog(["마비카"], ["마비카"], Album()).boxes
+    image = card.grab().toImage()
+
+    middle = range(image.width() // 4, image.width() * 3 // 4)
+    shades = [image.pixelColor(x, image.height() // 3).lightness() for x in middle]
+    assert 80 < min(shades) and max(shades) < 175
+
+
 def luminance(color):
     """WCAG의 밝기. 대비 = (밝은 쪽 + 0.05) ÷ (어두운 쪽 + 0.05)"""
     parts = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in color.getRgbF()[:3]]
@@ -373,9 +394,9 @@ def test_cards_fill_the_width_of_the_window(app, album):
 
     dialog.resize(1300, 600)
     dialog.show()
-    assert first_row() == 10  # 처음 열 때부터 맞아야 한다
+    assert first_row() == 7  # 처음 열 때부터 맞아야 한다
     dialog.resize(700, 600)
-    assert first_row() == 5
+    assert first_row() == 4
     dialog.close()
 
 
