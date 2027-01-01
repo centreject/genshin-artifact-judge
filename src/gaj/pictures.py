@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import quote, urlsplit
 
-FOLDER = Path(__file__).resolve().parents[2] / "pictures"
+from gaj.paths import PICTURES as FOLDER
+
 WIKI = "https://wiki.hoyolab.com/"
 LIST = "https://sg-wiki-api.hoyolab.com/hoyowiki/genshin/wapi/get_entry_page_list"
 CHARACTERS, ARTIFACTS = "2", "5"  # 위키 메뉴 번호

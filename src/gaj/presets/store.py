@@ -2,13 +2,11 @@
 
 import dataclasses
 from dataclasses import dataclass
-from pathlib import Path
 
 import yaml
 
+from gaj.paths import PRESETS as FOLDER
 from gaj.presets.convert import Profile
-
-FOLDER = Path(__file__).resolve().parents[3] / "presets"
 
 
 @dataclass(frozen=True)

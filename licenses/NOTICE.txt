@@ -1,0 +1,24 @@
+genshin-artifact-judge
+    MIT 라이선스 (LICENSE.txt). Copyright (c) 2026 centreject
+    https://github.com/centreject/genshin-artifact-judge
+
+배포용 zip에는 아래의 것이 함께 들어 있습니다.
+
+Qt, PySide6, Shiboken6
+    GNU LGPL 3.0 (LGPL-3.0.txt, GPL-3.0.txt). Copyright (C) The Qt Company Ltd. and other contributors
+    고치지 않고 그대로 넣었습니다. 버전은 _internal 안의 "pyside6_essentials-버전.dist-info" 폴더 이름에 있고,
+    그 버전의 소스는 아래 두 곳에서 받을 수 있습니다.
+        https://download.qt.io/official_releases/qt/
+        https://download.qt.io/official_releases/QtForPython/pyside6/
+    _internal 안의 PySide6, shiboken6 폴더에 있는 파일은 직접 빌드한 것으로 바꿔 넣어도 됩니다.
+    Qt 안에 들어 있는 다른 라이브러리: https://doc.qt.io/qt-6/licenses-used-in-qt.html
+
+Python
+    PSF 라이선스 (Python.txt). https://www.python.org/
+
+NumPy, OpenCV, PyYAML, windows-capture, PyWinRT(winrt), PyInstaller 등
+    _internal 안의 "이름-버전.dist-info" 폴더에 각각의 라이선스가 있습니다.
+
+성유물 수치와 한국어 이름 (_internal/data)
+    Genshin Optimizer의 데이터에서 옮겼습니다. MIT 라이선스 (Genshin-Optimizer.txt)
+    https://github.com/frzyc/genshin-optimizer

@@ -10,23 +10,39 @@
 - [판정 기준 상세](docs/JUDGING.md)
 
 ## 설치
-Windows 11과 Python 3.12가 필요합니다. 글자는 Windows의 한국어 OCR로 읽습니다.
+Windows 11이 필요합니다. Python이나 다른 프로그램은 필요 없습니다.
+
+1. [Releases](https://github.com/centreject/genshin-artifact-judge/releases/latest)에서 `genshin-artifact-judge.zip`을 받습니다.
+2. 받은 파일을 오른쪽 클릭해 **압축 풀기**를 누릅니다. 바탕 화면이나 문서처럼 평소에 파일을 저장하는 폴더에 풉니다. `Program Files`에 풀면 설정이 저장되지 않습니다.
+3. 풀린 `gaj` 폴더에서 `gaj.exe`를 두 번 누릅니다. 압축을 풀지 않고 zip 안에서 바로 누르면 켜지지 않습니다. 처음 켤 때는 창이 뜨기까지 10초 가까이 걸릴 수 있습니다.
+
+설정과 받은 시트, 그림은 `gaj.exe` 옆의 `user`, `presets`, `pictures` 폴더에 저장됩니다. 새 버전은 다른 폴더에 풀고 이 세 폴더를 옮겨 넣으면 쓰던 설정이 이어집니다. 지울 때는 폴더를 통째로 지웁니다.
+
+### 켜지지 않거나 경고가 뜰 때
+이 프로그램에는 유료 인증서로 하는 서명이 없어서 Windows나 백신이 막을 수 있습니다. 위의 Releases에서 직접 받은 파일일 때만 아래처럼 진행하세요.
+
+| 보이는 것 | 할 일 |
+|---|---|
+| `Windows의 PC 보호` 창 | **추가 정보**를 누르면 **실행** 버튼이 나옵니다 |
+| 백신이 `gaj.exe`를 막거나 지움 | Python 프로그램을 실행 파일로 묶으면 바이러스로 잘못 잡힐 때가 있습니다. 백신의 검역소에서 되돌리고 `gaj` 폴더를 예외로 넣습니다 |
+| 스마트 앱 컨트롤이 막음 | 서명이 없는 앱을 하나만 허용하는 방법은 없습니다. 스마트 앱 컨트롤을 끄면 켜지지만, 다른 앱을 막아 주던 보호도 함께 꺼집니다 |
+| 창에 `Windows 한국어 OCR이 없습니다` | 글자를 읽는 Windows 기능이 빠져 있습니다. 아래처럼 설치합니다 |
+
+한국어 OCR은 한국어 Windows 11에는 보통 들어 있습니다. 없으면 시작 버튼을 오른쪽 클릭해 **터미널(관리자)**를 열고 아래 명령을 붙여 넣습니다. 몇 분 걸릴 수 있고, 끝나면 앱을 다시 켭니다.
 
 ```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
+Get-WindowsCapability -Online | Where-Object { $_.Name -Like 'Language.OCR*ko-KR*' } | Add-WindowsCapability -Online
 ```
-
-`.venv\Scripts\python -m pytest`로 테스트를 돌립니다.
 
 ## 쓰는 법
 원신은 한국어, 16:9 화면(테두리 없는 창이나 전체 화면)이어야 합니다. 관리자 권한은 필요 없습니다.
 
-```powershell
-.venv\Scripts\python -m gaj
-```
+처음 켰을 때는 두 가지를 먼저 합니다. 인터넷이 필요합니다.
 
-`.venv\Scripts\gaj.exe`를 두 번 눌러도 됩니다. 처음 켜면 **시트 적용하기** 버튼을 눌러 커뮤니티 시트의 기준을 적용하고, **보유 캐릭터**에서 가진 캐릭터만 켭니다.
+- 오른쪽 위의 버튼이 **시트 적용하기**로 바뀌면 눌러서 **적용**합니다. 커뮤니티 시트의 기준을 받는 것이고, 몇 초 걸립니다.
+- **보유 캐릭터**에서 가진 캐릭터만 켜고 저장합니다. 켜 둔 캐릭터가 쓸 수 있는 성유물만 남길 것으로 판정합니다.
+
+그다음부터는 앱을 켜 두고 게임에서 정리합니다.
 
 1. 원신에서 **가방 → 성유물**을 열고 하나씩 넘깁니다. 세트 효과 설명 자리에 판정과 할 일(별표 / 잠금 / 잠금 해제)이 뜹니다. 할 일이 있을 때만 소리가 나므로, 소리가 없으면 바로 넘기면 됩니다.
 2. `성유물 판정` 창에서 남길 것인데 아직 잠기지 않은 성유물을 확인합니다. 버려도 되는데 잠겨 있는 것은 그 아래에 나옵니다. 앱을 켠 뒤에 본 성유물만 나옵니다.
@@ -56,7 +72,16 @@ constellations: {푸리나: 2}           # 적지 않은 캐릭터는 0돌
 keep_4star_sets: [교관]               # 4★이어도 판정할 세트
 ```
 
-## 이미지 판정과 개발 도구
+## 개발
+Windows 11과 Python 3.12가 필요합니다.
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+```
+
+`.venv\Scripts\python -m gaj`로 앱을 켜고, `.venv\Scripts\python -m pytest`로 테스트를 돌립니다. 설정과 시트, 그림은 저장소 폴더의 `user/`, `presets/`, `pictures/`에 저장되고 커밋되지 않습니다.
+
 성유물 상세 화면이 담긴 이미지를 넣으면 게임 없이도 읽고 판정합니다. `--json`을 붙이면 자세한 결과를 JSON으로 출력합니다. 시트는 명령으로도 갱신할 수 있습니다.
 
 ```powershell
@@ -64,10 +89,11 @@ keep_4star_sets: [교관]               # 4★이어도 판정할 세트
 .venv\Scripts\python -m gaj.presets --apply
 ```
 
-테스트 데이터를 모으는 스크립트는 `tools/`에 있습니다. 자세한 사용법은 각 파일의 맨 위에 적혀 있습니다.
+나머지 스크립트는 `tools/`에 있습니다. 자세한 사용법은 각 파일의 맨 위에 적혀 있습니다.
 
 | 스크립트 | 하는 일 |
 |---|---|
+| `build.py` | 배포용 zip을 `dist/`에 만들고, 묶은 프로그램이 이미지를 읽는지 확인 |
 | `collect.py` | 성유물을 클릭해 넘길 때마다 원본 화면을 `raw/`에 저장 |
 | `export_fixtures.py` | 원본에서 상세 패널 크롭과 UID를 가린 전체 화면을 만들어 `tests/fixtures/`에 저장 |
 
@@ -81,4 +107,4 @@ keep_4star_sets: [교관]               # 4★이어도 판정할 세트
 성유물 수치와 한국어 이름(`data/`)은 [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer)(MIT)의 데이터에서 옮겼습니다.
 
 ## 라이선스
-MIT. [LICENSE](LICENSE) 참고
+MIT. [LICENSE](LICENSE) 참고. 배포용 zip에 함께 들어 있는 PySide6(LGPL 3.0), Python 등의 라이선스는 [licenses/NOTICE.txt](licenses/NOTICE.txt)에 정리했습니다.
