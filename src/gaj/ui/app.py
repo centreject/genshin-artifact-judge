@@ -325,5 +325,4 @@ def run() -> None:
     window.check_sheet()
     app.exec()
     stop.set()
-    window.album.close()
     worker.join()
