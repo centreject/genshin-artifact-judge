@@ -10,12 +10,12 @@ import re
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
-from pathlib import Path
 from typing import NamedTuple
 
 import yaml
 
-DATA = Path(__file__).resolve().parents[2] / "data"
+from gaj.paths import DATA
+
 STATS = yaml.safe_load((DATA / "stats.yaml").read_text(encoding="utf-8"))
 SETS = yaml.safe_load((DATA / "sets.yaml").read_text(encoding="utf-8"))
 

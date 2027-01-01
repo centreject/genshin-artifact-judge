@@ -8,9 +8,9 @@ from pathlib import Path
 import yaml
 
 from gaj.parse import SET_NAMES, SLOTS, SUB_KEYS, Artifact, stat_name
+from gaj.paths import USER
 
-ROOT = Path(__file__).resolve().parents[2]
-PATH = ROOT / "user" / "settings.yaml"
+PATH = USER / "settings.yaml"
 CHOICES = {  # 고를 수 있는 값. 뜻은 docs/JUDGING.md
     "strictness": ("보수", "중간", "과감"),
     "flower_plume_useful": (2, 3, 4),

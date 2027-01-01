@@ -10,7 +10,8 @@ from typing import NamedTuple
 
 import yaml
 
-from gaj.parse import DATA, SETS, SLOTS
+from gaj.parse import SETS, SLOTS
+from gaj.paths import DATA
 from gaj.presets.sheet import Cell
 
 ALIASES: dict[str, str] = yaml.safe_load((DATA / "set_aliases.yaml").read_text(encoding="utf-8"))
