@@ -6,7 +6,7 @@ import threading
 import time
 from collections.abc import Callable
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QPixmap
 
 from gaj import pictures
@@ -22,7 +22,7 @@ class Album(QObject):
     def __init__(self):
         super().__init__()
         self._index = pictures.load_index()
-        self._pixmaps: dict[str, QPixmap] = {}
+        self._pixmaps: dict[tuple[str, int], QPixmap] = {}
         self._asked: set[str] = set()
         self._rest_until = 0.0
         self._turns = threading.Semaphore(TOGETHER)
@@ -44,14 +44,18 @@ class Album(QObject):
             self._ask("목록", pictures.fetch_index)
         return url and self.pixmap(url)
 
-    def pixmap(self, url: str) -> QPixmap | None:
-        if url not in self._pixmaps:
+    def pixmap(self, url: str, side: int = 0) -> QPixmap | None:
+        """side를 주면 그 픽셀 크기로 미리 줄여 준다. 그릴 때 줄이면 픽셀을 건너뛰어 가는 선이 끊긴다."""
+        if (url, side) not in self._pixmaps:
             path = pictures.saved(url)
             if path is None:
                 self._ask(url, functools.partial(pictures.download, url))
                 return None
-            self._pixmaps[url] = QPixmap(str(path))
-        pixmap = self._pixmaps[url]
+            pixmap = QPixmap(str(path))
+            if side and not pixmap.isNull():
+                pixmap = pixmap.scaled(side, side, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+            self._pixmaps[url, side] = pixmap
+        pixmap = self._pixmaps[url, side]
         return None if pixmap.isNull() else pixmap
 
     def _ask(self, what: str, work: Callable) -> None:

@@ -20,7 +20,6 @@ LIST = "https://sg-wiki-api.hoyolab.com/hoyowiki/genshin/wapi/get_entry_page_lis
 CHARACTERS, ARTIFACTS = "2", "5"  # 위키 메뉴 번호
 PAGE = 50  # 한 번에 받을 수 있는 가장 많은 개수
 HOSTS = (".hoyoverse.com", ".hoyolab.com")
-SMALLER = "?x-oss-process=image/resize,w_256/format,webp"  # 모르는 서버는 원본을 준다
 LIMIT = 5_000_000  # 목록이나 그림 하나의 최대 크기
 SLOT_FIELDS = {
     "flower": "flower_of_life_icon_url",
@@ -116,7 +115,7 @@ def download(url: str) -> None:
     parts = urlsplit(url)
     if parts.scheme != "https" or not (parts.hostname or "").endswith(HOSTS):
         raise ValueError(f"공식 서버가 아닌 주소: {url}")
-    data = _open(quote(url, safe=":/?=&%,") + (SMALLER if not parts.query else ""))
+    data = _open(quote(url, safe=":/?=&%,"))  # 원본이 256px뿐이라 줄이거나 압축한 것을 받지 않는다
     FOLDER.mkdir(parents=True, exist_ok=True)
     part = _path(url).with_suffix(".part")  # 받다가 끊긴 것을 다 받은 것으로 알지 않게 한다
     part.write_bytes(data)
