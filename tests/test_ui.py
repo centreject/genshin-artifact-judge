@@ -2,6 +2,8 @@
 
 import dataclasses
 import os
+import subprocess
+import sys
 import time
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # 테스트가 화면에 창을 띄우지 않게 한다
@@ -81,9 +83,7 @@ def wiki(app, monkeypatch, tmp_path):
 
 @pytest.fixture
 def album(wiki):
-    album = Album()
-    yield album
-    album.close()
+    return Album()
 
 
 def text(judgement):
@@ -143,7 +143,6 @@ def window(app, wiki, monkeypatch, tmp_path):
     window.beeps = beeps
     yield window
     window.overlay.close()
-    window.album.close()
 
 
 def rows(window):
@@ -269,6 +268,34 @@ def test_no_internet_means_no_pictures_and_no_hammering(app, album, monkeypatch)
     for _ in range(5):
         assert album.character("마비카") is None and album.piece("숲의 기억", "flower") is None
     assert tries == [1]
+
+
+def test_closing_the_app_does_not_wait_for_a_slow_server(tmp_path):
+    """그림을 받는 중에 창을 닫아도 프로그램이 바로 끝나야 한다. 뒤에 남은 스레드까지 보려고 따로 켠다."""
+    run_app = f"""
+import time
+from pathlib import Path
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication
+from gaj import live, pictures, settings
+from gaj.presets import store, update
+from gaj.ui import app
+
+folder = Path({str(tmp_path)!r})
+settings.PATH, store.FOLDER, pictures.FOLDER = folder / "settings.yaml", folder, folder
+live.find_window = update.check = lambda *_: None
+pictures.fetch_index = lambda: time.sleep(60)
+
+class Window(app.MainWindow):
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.album.character("마비카")
+        QTimer.singleShot(300, QApplication.quit)
+
+app.MainWindow = Window
+app.run()
+"""
+    subprocess.run([sys.executable, "-c", run_app], check=True, timeout=20)
 
 
 def test_every_slot_has_its_own_icon(app):
