@@ -14,7 +14,7 @@
 - 커뮤니티 시트(준종결표) 데이터를 저장소에 커밋하지 않는다. 앱이 실행할 때 받아서 변환한다. 위키에서 받은 게임 그림(`pictures/`)도 커밋하지 않는다(D61).
 - 테스트 스크린샷은 상세 패널 크롭(`tests/fixtures/screens/panels/`)과 패널 탐색 회귀 테스트용 UID 마스킹 전체 화면(`tests/fixtures/screens/full_masked/`, 해상도당 3~5장)만 커밋한다. 마스킹되지 않은 원본 전체 화면(UID 포함)은 `raw/`에만 두고, 이 폴더는 커밋하지 않는다. 마스킹 여부는 테스트로 확인한다.
 
-## 현재 상태 (2027-01-01)
+## 현재 상태 (2027-01-02)
 - 설계 문서 완료, 1차 검토(PR #1)와 판정 규칙 보완(D36~D39) 반영.
 - P0 도구 작성 완료: 프로젝트 뼈대, 캡처 모듈(`src/gaj/capture/`), `tools/`의 수집·내보내기 스크립트.
 - 캡처 방식 확정(D40): 원신 7.2에서 일반 권한 WGC 창 캡처가 동작한다. 패널과 UID 위치도 2560×1440 화면에서 재서 맞췄다.
@@ -23,11 +23,12 @@
 - P2 완료: `python -m gaj.presets --apply`로 시트(ver.7.3, 캐릭터 130명)를 변환하고, `python -m gaj 화면.png`로 판정까지 한다. 기준값은 사용자가 직접 판단한 20개(`tests/fixtures/judgments/`)에 맞춘 뒤 P3에서 실제 가방 429개로 조정했다(D55~D58). 실제 시트로 16개가 답과 같고, 다른 이유는 JUDGING 9장에 있다.
 - P3 완료: `python -m gaj`로 앱을 켜면 가방과 분해 화면에서 성유물을 넘길 때마다 판정 카드가 게임 위에 뜬다. 일반 권한으로 동작한다. 기록 창에서 시트, 보유 캐릭터, 판정 기준, 내 규칙을 바꿀 수 있다(D59, D60). 실제 게임에서 500번 넘게 넘기며 확인했다.
 - P4 검토 완료: 보존 기준을 캐릭터마다 따로 두지 않는다(D62). 시트의 치확 상한과 권장 스탯으로 시험했지만 판정이 나아지지 않아 코드는 바꾸지 않았다. 숫자와 이유는 JUDGING 8장에 있다.
-- 배포용 zip 준비 완료(D63): `python tools/build.py`가 Python 없이 켜지는 `dist/genshin-artifact-judge.zip`(74MB)을 만든다. 저장소 밖의 폴더에서 시트 적용, 설정 저장 후 다시 켜기, 이미지 판정을 확인했고, 실제 게임 위에서는 사용자가 확인했다. 사용자의 설정은 `%LOCALAPPDATA%\genshin-artifact-judge`에 둔다(D64). Release 공개는 아직 하지 않았다.
+- 배포 완료(D63): `python tools/build.py`가 Python 없이 켜지는 `dist/genshin-artifact-judge.zip`(74MB)을 만든다. 저장소 밖의 폴더에서 시트 적용, 설정 저장 후 다시 켜기, 이미지 판정을 확인했고, 실제 게임 위에서는 사용자가 확인했다. 사용자의 설정은 `%LOCALAPPDATA%\genshin-artifact-judge`에 둔다(D64). 첫 버전 [v0.1.0](https://github.com/centreject/genshin-artifact-judge/releases/tag/v0.1.0)을 2027-01-02에 공개했다.
 - 구현은 **원신이 설치된 Windows PC**에서 한다. 설치와 실행 명령은 [README.md](README.md)에 있다.
 
 ## 다음 할 일 (PLAN 8장)
-- 배포: zip을 GitHub Releases에 올리기. 공개 게시라 사용자가 말할 때만 한다.
+- 정해 둔 단계는 P5(연동)만 남았다. 무엇을 할지는 사용자와 정한다.
+- 새 버전도 사용자가 말할 때만 공개한다. 공개하기 전에 할 일은 PLAN 7장에 있다.
 
 P3에서 알아 둘 것:
 - Qt를 쓰는 스레드(STA)에서는 Windows OCR을 부를 수 없다. 인식은 항상 따로 도는 스레드에서 한다.
