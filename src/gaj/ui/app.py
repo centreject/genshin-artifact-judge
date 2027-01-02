@@ -1,19 +1,23 @@
 """판정을 게임 위에 띄우고, 잠가야 할 성유물을 목록으로 보여 주는 앱."""
 
 import dataclasses
+import json
 import signal
 import sys
 import threading
 import time
 import winsound
 from collections import Counter
+from datetime import date
+from pathlib import Path
 
 import cv2
-from PySide6.QtCore import QLibraryInfo, QSize, QTimer, QTranslator, Signal
+from PySide6.QtCore import QLibraryInfo, QSize, QStandardPaths, QTimer, QTranslator, Signal
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
+    QFileDialog,
     QHBoxLayout,
     QLabel,
     QMessageBox,
@@ -24,11 +28,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from gaj import settings
+from gaj import good, settings
 from gaj.capture.window import client_rect
 from gaj.judge import LABELS, Judgement, Verdict, judge, who
 from gaj.live import HIDDEN, READING, play
-from gaj.parse import NAMES, SLOTS
+from gaj.parse import NAMES, SLOTS, Artifact
 from gaj.presets import store, update
 from gaj.recognize import Reading
 from gaj.session import Session
@@ -42,6 +46,12 @@ from gaj.vision.panel import Place
 COLUMNS = ("할 일", "판정", "이름", "세트 · 부위", "주옵션", "부옵션", "기준")
 WAITING = "원신을 기다리는 중입니다. 원신을 켜고 가방 → 성유물을 여세요."
 WATCHING = "가방 → 성유물에서 하나씩 넘기면 게임 위에 판정이 뜹니다. 분해 화면에서도 됩니다."
+EXPORTED = """남길 성유물 {count}개를 저장했습니다.
+
+Genshin Optimizer에 넣는 방법
+1. 설정의 데이터베이스에서 '업로드'를 누르고 이 파일을 엽니다.
+2. 'Delete weapons/artifacts not in import'를 눌러 끕니다. 켜 두면 전에 넣어 둔 성유물 중 이 파일에 없는 것이 모두 지워집니다.
+3. '데이터베이스 덮어쓰기'를 누릅니다."""
 
 
 def ask_update(parent: QWidget, found: update.Update, old: str | None) -> bool:
@@ -98,6 +108,9 @@ class MainWindow(QWidget):
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.verticalHeader().setDefaultSectionSize(42)
         self.table.setIconSize(QSize(36, 36))
+        self.export_button = QPushButton("내보내기", enabled=False)
+        self.export_button.setToolTip("남길 성유물을 Genshin Optimizer에 넣을 파일로 저장합니다")
+        self.export_button.clicked.connect(self._export)
         color = self.palette().windowText().color().name()
         self._slot_icons = {slot: strip([slot], 22, color) for slot in SLOTS}
         self._redraw = QTimer(self, singleShot=True, interval=200)  # 그림이 여러 장 잇달아 와도 한 번에 그린다
@@ -111,6 +124,7 @@ class MainWindow(QWidget):
         middle = QHBoxLayout()
         middle.addWidget(self.counts, 1)
         middle.addWidget(self._speed)
+        middle.addWidget(self.export_button)
         layout = QVBoxLayout(self)
         layout.addLayout(top)
         layout.addWidget(self.problem)
@@ -178,8 +192,26 @@ class MainWindow(QWidget):
             self.session.add(now.artifact, judgement)
             self._refresh()
 
+    def _kept(self) -> list[Artifact]:
+        return [a for a, j in self.session if j.verdict > Verdict.DISCARD]
+
+    def _export(self) -> None:
+        """남길 것만 저장한다. 버릴 것은 곧 분해해서 없어진다."""
+        folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
+        path, _ = QFileDialog.getSaveFileName(self, "내보내기", f"{folder}/artifacts-{date.today()}.json", "GOOD (*.json)")
+        if not path:
+            return
+        kept = self._kept()
+        try:
+            Path(path).write_text(json.dumps(good.export(kept), ensure_ascii=False), encoding="utf-8")
+        except OSError as error:
+            self.problem.setText(f"파일을 저장하지 못했습니다: {error}")
+            return
+        QMessageBox.information(self, "내보내기", EXPORTED.format(count=len(kept)))
+
     def _refresh(self) -> None:
         items = self.session.todo()
+        self.export_button.setEnabled(bool(self._kept()))
         count = Counter(LABELS[j.verdict] for _, j in items)
         junk = count.pop(LABELS[Verdict.DISCARD], 0)
         kinds = " · ".join(f"{label} {n}" for label, n in count.items())
