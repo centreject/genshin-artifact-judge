@@ -74,6 +74,15 @@ constellations: {푸리나: 2}           # 적지 않은 캐릭터는 0돌
 keep_4star_sets: [교관]               # 4★이어도 판정할 세트
 ```
 
+### Genshin Optimizer로 내보내기
+`성유물 판정` 창의 **내보내기**를 누르면, 앱을 켠 뒤에 본 성유물 중 남길 것을 파일로 저장합니다. [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)에 넣으면 가진 성유물로 캐릭터마다 가장 좋은 조합을 계산할 수 있습니다.
+
+1. Genshin Optimizer의 **설정 → 데이터베이스**에서 **업로드**를 누르고 저장한 파일을 엽니다.
+2. `Delete weapons/artifacts not in import`를 눌러 끕니다. 켜 두면 전에 넣어 둔 성유물 중 이 파일에 없는 것이 모두 지워집니다. 가방 전체를 넘긴 뒤에 저장한 파일이면 켜 둬도 됩니다.
+3. **데이터베이스 덮어쓰기**를 누릅니다.
+
+누가 끼고 있는지는 파일에 들어가지 않습니다. Genshin Optimizer에 이미 적어 둔 장착 정보는 그대로 남습니다.
+
 ## 개발
 Windows 11과 Python 3.12가 필요합니다.
 

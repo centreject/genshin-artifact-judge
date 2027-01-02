@@ -1,6 +1,7 @@
 """오버레이에 적히는 글과 창의 성질."""
 
 import dataclasses
+import json
 import os
 import subprocess
 import sys
@@ -12,10 +13,10 @@ import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QPainter, QPalette, QPixmap, QTextDocument
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from test_labels import LABELS, to_artifact
 
-from gaj import pictures, settings
+from gaj import good, pictures, settings
 from gaj.capture.window import Rect
 from gaj.judge import Judgement, Verdict
 from gaj.live import HIDDEN, READING
@@ -234,6 +235,70 @@ def test_unsupported_screen_shape_is_explained(window, monkeypatch):
 
     window.found.emit(None)
     assert "기다리는 중" in window.status.text()
+
+
+# ---- 내보내기
+
+
+@pytest.fixture
+def told(monkeypatch):
+    """저장한 뒤 안내 창에 적힌 글."""
+    shown = []
+    monkeypatch.setattr(QMessageBox, "information", lambda _parent, _title, text: shown.append(text))
+    return shown
+
+
+def choose_file(monkeypatch, path):
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(path), ""))
+
+
+def test_export_writes_only_what_is_worth_keeping(window, monkeypatch, tmp_path, told):
+    choose_file(monkeypatch, tmp_path / "out.json")
+    window.show_now(READ, BAG)
+    window.show_now(JUNK, BAG)
+
+    window.export_button.click()
+
+    assert json.loads((tmp_path / "out.json").read_text(encoding="utf-8")) == good.export([ARTIFACT])
+    assert "1개" in told[0]
+
+
+def test_export_warns_that_the_import_deletes_what_is_missing(window, monkeypatch, tmp_path, told):
+    """Genshin Optimizer는 파일에 없는 성유물을 지우는 것이 기본이다. 본 것만 내보내므로 그대로 두면 나머지를 잃는다."""
+    choose_file(monkeypatch, tmp_path / "out.json")
+    window.show_now(READ, BAG)
+
+    window.export_button.click()
+
+    assert "Delete weapons/artifacts not in import" in told[0]
+
+
+def test_export_can_be_cancelled(window, monkeypatch, told):
+    choose_file(monkeypatch, "")
+    window.show_now(READ, BAG)
+
+    window.export_button.click()
+
+    assert told == [] and window.problem.text() == ""
+
+
+def test_export_that_cannot_be_written_is_explained(window, monkeypatch, tmp_path, told):
+    choose_file(monkeypatch, tmp_path / "없는 폴더" / "out.json")
+    window.show_now(READ, BAG)
+
+    window.export_button.click()
+
+    assert told == [] and "저장하지 못했습니다" in window.problem.text()
+
+
+def test_there_is_nothing_to_export_until_something_is_worth_keeping(window):
+    assert not window.export_button.isEnabled()
+
+    window.show_now(JUNK, BAG)
+    assert not window.export_button.isEnabled()
+
+    window.show_now(READ, BAG)
+    assert window.export_button.isEnabled()
 
 
 # ---- 그림
